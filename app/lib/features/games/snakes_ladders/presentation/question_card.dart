@@ -13,7 +13,7 @@ import '../../../questions/domain/letter_question.dart';
 import 'snakes_board_view.dart';
 
 /// The letter question asked before a roll: whose turn, the letter (or
-/// its name), and three big answers. Once [picked], the tapped answer
+/// its name or sounds), and three big answers. Once [picked], the tapped answer
 /// turns green or red, and the right one glows green.
 class QuestionCard extends StatelessWidget {
   const QuestionCard({
@@ -43,6 +43,12 @@ class QuestionCard extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final q = question;
     final showLetter = q.show == LetterSide.letter;
+    // The big prompt: the letter, or its sounds.
+    final shown = switch (q.show) {
+      LetterSide.letter => q.glyph(q.answer),
+      LetterSide.sound => LetterQuestion.soundsOf(q.answer, lang),
+      LetterSide.name => null,
+    };
     return LayoutBuilder(
       builder: (context, c) {
         final compact = c.maxHeight < 520 || c.maxWidth < 420;
@@ -90,26 +96,44 @@ class QuestionCard extends StatelessWidget {
                                 ? AppDimens.spaceSm
                                 : AppDimens.spaceMd,
                           ),
-                          AppText.h2(
-                            showLetter
-                                ? l10n.snakesWhatName
-                                : l10n.snakesWhichLetter(q.answer.nameIn(lang)),
-                            textAlign: TextAlign.center,
-                          ),
-                          if (showLetter)
+                          AppText.h2(switch ((q.show, q.pick)) {
+                            (LetterSide.letter, LetterSide.sound) =>
+                              l10n.snakesWhatSound,
+                            (LetterSide.letter, _) => l10n.snakesWhatName,
+                            (LetterSide.sound, _) => l10n.snakesWhichSound,
+                            _ => l10n.snakesWhichLetter(q.answer.nameIn(lang)),
+                          }, textAlign: TextAlign.center),
+                          if (shown != null)
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 vertical: AppDimens.spaceSm,
                               ),
-                              child: Text(
-                                q.glyph(q.answer),
-                                style: TextStyle(
-                                  fontFamily: AppFonts.coptic,
-                                  fontSize: promptSize,
-                                  height: 1.1,
-                                  color: AppColors.coptic,
-                                ),
-                              ),
+                              child: showLetter
+                                  ? Text(
+                                      shown,
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.coptic,
+                                        fontSize: promptSize,
+                                        height: 1.1,
+                                        color: AppColors.coptic,
+                                      ),
+                                    )
+                                  : Text(
+                                      shown,
+                                      style:
+                                          (lang == 'ar'
+                                                  ? AppTextStyles.arabic(
+                                                      AppTextVariant.h1,
+                                                    )
+                                                  : AppTextStyles.english(
+                                                      AppTextVariant.h1,
+                                                    ))
+                                              .copyWith(
+                                                fontSize: promptSize * 0.6,
+                                                height: 1.3,
+                                                color: AppColors.ink,
+                                              ),
+                                    ),
                             )
                           else
                             SizedBox(
@@ -125,10 +149,15 @@ class QuestionCard extends StatelessWidget {
                                 Expanded(
                                   child: _Choice(
                                     index: i,
-                                    glyph: showLetter ? null : q.glyph(letter),
-                                    text: showLetter
-                                        ? letter.nameIn(lang)
+                                    glyph: q.pick == LetterSide.letter
+                                        ? q.glyph(letter)
                                         : null,
+                                    text: switch (q.pick) {
+                                      LetterSide.name => letter.nameIn(lang),
+                                      LetterSide.sound =>
+                                        LetterQuestion.soundsOf(letter, lang),
+                                      LetterSide.letter => null,
+                                    },
                                     compact: compact,
                                     state: _stateOf(i),
                                     onTap: picked == null
