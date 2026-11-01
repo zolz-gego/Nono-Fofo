@@ -114,7 +114,12 @@ class QuestionCard extends StatelessWidget {
                                       style: TextStyle(
                                         fontFamily: AppFonts.coptic,
                                         fontSize: promptSize,
-                                        height: 1.1,
+                                        // Capital Ti reaches a third of a
+                                        // letter above the font's line, so
+                                        // leave room above it.
+                                        height: 1.7,
+                                        leadingDistribution:
+                                            TextLeadingDistribution.even,
                                         color: AppColors.coptic,
                                       ),
                                     )
@@ -130,7 +135,10 @@ class QuestionCard extends StatelessWidget {
                                                     ))
                                               .copyWith(
                                                 fontSize: promptSize * 0.6,
-                                                height: 1.3,
+                                                height: 1.8,
+                                                leadingDistribution:
+                                                    TextLeadingDistribution
+                                                        .even,
                                                 color: AppColors.ink,
                                               ),
                                     ),
@@ -241,7 +249,8 @@ class _ChoiceStateWidget extends State<_Choice> {
             widget.glyph!,
             style: TextStyle(
               fontFamily: AppFonts.coptic,
-              fontSize: h * 0.62,
+              // Small enough for capital Ti to stay inside the box.
+              fontSize: h * 0.55,
               height: 1.1,
               color: AppColors.coptic,
             ),
