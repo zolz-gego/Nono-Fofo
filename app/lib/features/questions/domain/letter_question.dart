@@ -74,7 +74,8 @@ class LetterQuestion extends Equatable {
   /// answers from the rest of [pool]. Avoids the letters in [avoid] (the
   /// last ones asked) while there are others to ask. Pass [about] to ask
   /// about that letter instead of a random one. A sounds question only asks
-  /// about letters that have sounds, and never offers two letters that
+  /// about letters that have sounds (harakat don't count), and never
+  /// offers two letters that
   /// sound the same (Ei, Ita and Iota all say ي).
   factory LetterQuestion.make({
     required List<LetterQuestionTemplate> templates,
@@ -86,9 +87,7 @@ class LetterQuestion extends Equatable {
     final r = random ?? Random();
     final t = templates[r.nextInt(templates.length)];
     final sounds = t.show == LetterSide.sound || t.pick == LetterSide.sound;
-    final letters = sounds
-        ? pool.where((l) => l.sounds.isNotEmpty).toList()
-        : pool;
+    final letters = sounds ? pool.where((l) => _hasSounds(l)).toList() : pool;
     final fresh = letters.where((l) => !avoid.contains(l.id)).toList();
     final from = fresh.isEmpty ? letters : fresh;
     final answer = about ?? from[r.nextInt(from.length)];
@@ -130,12 +129,31 @@ class LetterQuestion extends Equatable {
 
   /// [letter]'s sounds in [languageCode], e.g. "ب / ڤ".
   static String soundsOf(CopticLetter letter, String languageCode) =>
-      letter.soundsIn(languageCode).join(' / ');
+      plainSounds(letter, languageCode).join(' / ');
+
+  /// [letter]'s sounds in [languageCode] without harakat (a fatha or
+  /// kasra on its own is dropped), each once.
+  static List<String> plainSounds(CopticLetter letter, String languageCode) => [
+    ...{
+      for (final sound in letter.soundsIn(languageCode))
+        if (sound.replaceAll(_harakat, '').trim() case final s
+            when s.isNotEmpty)
+          s,
+    },
+  ];
+
+  /// Arabic harakat, shadda, sukun and the dagger alif.
+  static final _harakat = RegExp('[\u064B-\u065F\u0670]');
+
+  static bool _hasSounds(CopticLetter l) =>
+      l.sounds.isNotEmpty &&
+      l.sounds.keys.every((lang) => plainSounds(l, lang).isNotEmpty);
 
   /// [a] and [b] say the same sounds in some language, so as choices they
   /// would look alike.
-  static bool _soundAlike(CopticLetter a, CopticLetter b) =>
-      a.sounds.entries.any((e) => _sameSet(e.value, b.soundsIn(e.key)));
+  static bool _soundAlike(CopticLetter a, CopticLetter b) => a.sounds.keys.any(
+    (lang) => _sameSet(plainSounds(a, lang), plainSounds(b, lang)),
+  );
 
   static bool _sameSet(List<String> a, List<String> b) =>
       a.length == b.length && a.toSet().containsAll(b);

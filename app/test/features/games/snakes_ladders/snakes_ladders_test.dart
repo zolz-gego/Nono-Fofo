@@ -187,6 +187,52 @@ void main() {
       expect(shows, {LetterSide.letter, LetterSide.sound});
     });
 
+    test('sound choices never show harakat', () {
+      const fatha = '\u064E';
+      final pool = [
+        const CopticLetter(
+          id: 'a',
+          small: 'a',
+          capital: 'A',
+          names: {'ar': 'الفا'},
+          sounds: {
+            'ar': [fatha, 'ا$fatha'],
+          },
+        ),
+        const CopticLetter(
+          id: 'h',
+          small: 'h',
+          capital: 'H',
+          names: {'ar': 'هوري'},
+          sounds: {
+            'ar': [fatha],
+          },
+        ),
+        for (final (id, sound) in const [('b', 'ب'), ('d', 'د'), ('z', 'ز')])
+          CopticLetter(
+            id: id,
+            small: id,
+            capital: id.toUpperCase(),
+            names: {'ar': id},
+            sounds: {
+              'ar': [sound],
+            },
+          ),
+      ];
+      expect(LetterQuestion.soundsOf(pool.first, 'ar'), 'ا');
+      for (var seed = 0; seed < 100; seed++) {
+        final q = LetterQuestion.make(
+          templates: _realTemplates(level: 2),
+          pool: pool,
+          random: Random(seed),
+        );
+        expect(q.choices.map((l) => l.id), isNot(contains('h')));
+        for (final l in q.choices) {
+          expect(LetterQuestion.soundsOf(l, 'ar'), isNot(contains(fatha)));
+        }
+      }
+    });
+
     test('mixed form shows both capital and small letters', () {
       final forms = {
         for (var seed = 0; seed < 50; seed++)
