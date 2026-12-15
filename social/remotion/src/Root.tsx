@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {Carousel, CAROUSEL_H, CAROUSEL_W} from './components/Carousel';
+import {Cover} from './components/Cover';
 import {carousels, tutorials, videos} from './generated/data';
 import {LocalCompositions} from './generated/local';
 import {FPS, H, RELEASE_INTRO, W} from './theme';
@@ -62,6 +63,8 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{spec}}
       />
     ))}
+    {/* the designed thumbnail: npm run cover passes the folder's cover.json */}
+    <Composition id="cover" component={Cover} width={W} height={H} fps={FPS} durationInFrames={1} defaultProps={{spec: {id: 'cover', title: ['نونو', 'وفوفو!']}}} />
     <LocalCompositions />
   </>
 );

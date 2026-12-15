@@ -17,6 +17,44 @@ English words, no English narration, no Latin transliterations on the board).
 Fonts, music and the logo come from the app; SFX from `social/assets/sfx`.
 Example: `social/whiteboard/videos/wb-01-alpha-ar`.
 
+## Instagram skills (`ig-*`)
+
+The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for
+the Instagram side of every post made with this skill:
+
+- **Hook / first line** (the first beat and the `story.mp4` hook): pick the shape from the 26 formulas in
+  `ig-reel/hooks.json` (`ig-reel`).
+- **Instagram caption in `post.md`**: write it with `ig-caption` (the first
+  ~125 characters are all the feed shows, one ask only) and run
+  `python3 .claude/skills/ig-caption/caption.py <file>` on it. On Arabic text only
+  the 125-character window, length, link and emoji checks count: it doesn't see
+  Arabic hashtags or Arabic asks, so count those by hand.
+- **Story hook**: check it against `ig-story`.
+- **English text** (subtitles, English captions): run it through `ig-human`.
+- Around a post: `ig-plan` (week), `ig-story` (stories), `ig-reply` /
+  `ig-comment` / `ig-dm`, `ig-audit` (insights), `ig-viral` (research),
+  `ig-profile`, `ig-repurpose`.
+
+**Egyptian Arabic and the English-only tools:** `hookscore.py`, `beats.py`,
+`humanize.py` and `detect.py` only understand English, so go through English:
+1. Write the line in Egyptian Arabic first, then translate it internally to
+   natural spoken English (same meaning, same punch, not word for word).
+2. Run the tool on the English: 3 hook options through `hookscore.py`, the whole
+   caption or script through `humanize.py --report` and `detect.py`.
+3. Fix what it flags (weak hook, generic phrase, all sentences the same length,
+   nothing concrete), then bring the fix back as **fresh Egyptian Arabic**, the
+   way a person in Cairo would say it, never a literal translation back.
+4. Read the Arabic once more on its own. If it sounds translated or like MSA,
+   rewrite it. The user only sees the Arabic (and the planned English
+   subtitles / captions), not the working translation.
+Timing stays on the Arabic (`estimate` / the real voice), not on `beats.py`:
+use it only to spot a slow or empty beat. Ignore flags that are about English
+wording only.
+
+The pack never posts anything. Where it disagrees with this skill's fixed
+decisions (lengths, hashtag counts, voice, layout), this skill wins; tell the
+user about the conflict instead of changing it.
+
 ## Git
 
 Same rules as the `social-media` skill: videos stay local. In
@@ -164,20 +202,24 @@ Ask the user one MCQ at a time (AskUserQuestion) when something is unclear.
    each other), and run `npx hyperframes check` in the project. Never
    hand-edit the generated project: change the spec or the engine and rebuild.
    Pacing knobs in `engine/board.js`: `PAD`, `GAP`, `PAUSE`, text/icon durations.
-5. **Release** (when the user approves):
+5. **Release** (when the user approves). First design the thumbnail:
+   `social/whiteboard/videos/<folder>/cover.json`, rendered with
+   `cd social/remotion && npm run cover -- <folder>` (rules and format in the
+   `social-media` skill, "Thumbnails"; no characters, the letter is the hero).
+   Example: `wb-04-eta-ar`. Then:
    ```bash
-   tools/.venv/bin/python social/whiteboard/tools/release.py <folder> --thumb <seconds> [--story-beats 0-4] [--speed 1.5]
+   tools/.venv/bin/python social/whiteboard/tools/release.py <folder> [--story-beats 0-4] [--speed 1.5]
    ```
    → `social/whiteboard/out/<folder>/`: `video.mp4` (full quality: CRF 12 slow,
-   AAC 320k), `thumbnail.jpg` (pick a moment with the whole letter panel
-   written), `story.mp4` (the hook, fast and packed: the first beats, by
+   AAC 320k), `thumbnail.jpg` (the designed cover, never a frame), `story.mp4` (the hook, fast and packed: the first beats, by
    default the letter panel and its sound (`say` lines 0–4), with every silence
    cut (only the voice, the pen drawing and camera moves are kept) and played
    at 1.5× with the voice's pitch kept; Alpha: 27 s of video → 15 s story).
-   `--story-only` re-makes just the story. Then write `post.md` there: a short **TikTok** caption (hook
-   line, 1–2 facts, a few words, call to follow, ~10 hashtags) and a longer
-   **Instagram** caption (the facts as ✨ lines, the words with emoji
-   `عربي ← قبطي`, "احفظ الفيديو وابعته…", call to follow, ~13 hashtags), both
+   `--story-only` re-makes just the story. Then write `post.md` there, in the `social-media`
+   skill's "Caption voice" (energetic, never a lesson summary): a short
+   **TikTok** caption (hook, one surprise about the letter, one ask, ~10
+   hashtags) and a slightly longer **Instagram** caption (hook, the surprise,
+   2–3 words from the video as quick `عربي ← قبطي` lines, one ask, ~13 hashtags), both
    in Egyptian Arabic with Coptic letters, plus a story note (link sticker,
    «الفيديو كامل على البروفايل 👆»).
 6. **Upload to Drive** (automatic, right after `post.md` is written, no need to ask):

@@ -9,6 +9,45 @@ Everything lives in `social/` (map and asset catalog: `social/README.md`).
 Motion is Claude's job (Remotion, in code); voices are made by the user in
 ElevenLabs from the script Claude writes.
 
+## Instagram skills (`ig-*`)
+
+The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for
+the Instagram side of every post made with this skill:
+
+- **Hook / first line** (the opening line of a script or carousel cover): pick the shape from the 26 formulas in
+  `ig-reel/hooks.json` (`ig-reel`).
+- **Instagram caption in `post.md`**: write it with `ig-caption` (the first
+  ~125 characters are all the feed shows, one ask only) and run
+  `python3 .claude/skills/ig-caption/caption.py <file>` on it. On Arabic text only
+  the 125-character window, length, link and emoji checks count: it doesn't see
+  Arabic hashtags or Arabic asks, so count those by hand.
+- **Letter carousels and other photo posts**: check the cover and slide copy
+  against `ig-carousel`.
+- **English text** (subtitles, English captions): run it through `ig-human`.
+- Around a post: `ig-plan` (week), `ig-story` (stories), `ig-reply` /
+  `ig-comment` / `ig-dm`, `ig-audit` (insights), `ig-viral` (research),
+  `ig-profile`, `ig-repurpose`.
+
+**Egyptian Arabic and the English-only tools:** `hookscore.py`, `beats.py`,
+`humanize.py` and `detect.py` only understand English, so go through English:
+1. Write the line in Egyptian Arabic first, then translate it internally to
+   natural spoken English (same meaning, same punch, not word for word).
+2. Run the tool on the English: 3 hook options through `hookscore.py`, the whole
+   caption or script through `humanize.py --report` and `detect.py`.
+3. Fix what it flags (weak hook, generic phrase, all sentences the same length,
+   nothing concrete), then bring the fix back as **fresh Egyptian Arabic**, the
+   way a person in Cairo would say it, never a literal translation back.
+4. Read the Arabic once more on its own. If it sounds translated or like MSA,
+   rewrite it. The user only sees the Arabic (and the planned English
+   subtitles / captions), not the working translation.
+Timing stays on the Arabic (`estimate` / the real voice), not on `beats.py`:
+use it only to spot a slow or empty beat. Ignore flags that are about English
+wording only.
+
+The pack never posts anything. Where it disagrees with this skill's fixed
+decisions (lengths, hashtag counts, voice, layout), this skill wins; tell the
+user about the conflict instead of changing it.
+
 ## Git
 
 - **No new branch.** Social video work stays on whatever branch is checked out;
@@ -116,26 +155,26 @@ ElevenLabs from the script Claude writes.
 When the user says a video is finished ("done", "it's ready", "ship it",
 "export it"), do all of this automatically, without asking:
 
-1. **Pick the thumbnail frame:** the most eye-catching moment, with both brothers
-   (or the logo) clear and readable, nothing mid-transition or blurred, and no
-   flash. Check two or three candidates with `npm run still` and look at them.
-2. **Export:** `cd social/remotion && npm run release -- <NNN-slug> <thumb-seconds>`
-   (`<thumb-seconds>` is draft time, the same seconds as `npm run still`). To
-   export an intro on its own: `intro-portrait`, `intro-stitch` or `intro-spin`.
+1. **Design the thumbnail** (`cover.json`, see "Thumbnails" below), render it
+   with `npm run cover -- <NNN-slug>` and look at it. Never a frame of the video.
+2. **Export:** `cd social/remotion && npm run release -- <NNN-slug>` (it stops if
+   there is no `cover.json`). To export an intro on its own: `intro-portrait`,
+   `intro-stitch` or `intro-spin`, plus the second to use as its thumbnail
+   if it has no `social/videos/intro-…/cover.json`.
    It writes `social/out/release/<NNN-slug>/`:
    - `video.mp4`: high quality for upload (1080×1920, H.264 CRF 12 slow, AAC 320k),
      **opening with the logo intro** (`RELEASE_INTRO` in `remotion/src/theme.ts`).
-   - `thumbnail.jpg`: the full-size cover frame.
+   - `thumbnail.jpg`: the designed cover.
    Check the result with `npx remotion ffprobe` (size, fps, duration ≈ intro +
    draft length, audio as long as video), and look at three frames: the intro
    start, the first story scene right after it, and the last frame (end card
    complete, brothers standing still, nothing under the right-side buttons or
    the bottom caption).
-3. **Write `post.md`** in the same folder with captions for both platforms:
-   - **Instagram (Reels):** a hook line, 2–3 short lines on what happens, and a
-     call to action (تابعونا / Follow us), first in Egyptian Arabic (never MSA,
-     same voice as the brothers) and then the same in English. Then exactly 5
-     hashtags.
+3. **Write `post.md`** in the same folder with captions for both platforms, in
+   the voice of "Caption voice" below:
+   - **Instagram (Reels):** a hook line, 2–3 short lines, and **one** ask, first
+     in Egyptian Arabic and then the same energy in English (rewritten, not
+     translated). Then exactly 5 hashtags.
    - **TikTok:** shorter. One Arabic line plus one English line (TikTok shows
      little before "more"), then 5 hashtags including `#fyp`.
    - Always include `#نونو_وفوفو` and `#NonoAndFofo`. Pick the rest from the video's
@@ -143,11 +182,76 @@ When the user says a video is finished ("done", "it's ready", "ship it",
      `#CopticLanguage` `#تعليم_الأطفال` `#KidsLearning` `#قبطي` `#مصر` `#Egypt`
      `#KidsApp` `#EducationalGames` `#تعليم_ممتع`. End with a short list of extra
      hashtags to swap in.
-   - Kid-safe and warm. A few emojis are fine. Say "Coptic", never "Bohairic".
+   - Kid-safe. Say "Coptic", never "Bohairic".
      Don't promise downloads, prices or dates unless the user gave them.
 4. **Deliver:** send `video.mp4`, `thumbnail.jpg` and `post.md` to the user, and
    paste both captions in the reply so they can copy them. All of it stays local
    (`social/out/` is git-ignored).
+
+## Caption voice (every post, all three video skills)
+
+Energetic and playful, like a funny older cousin typing fast, **never formal**.
+The user rejected captions that read like a lesson summary or an announcement.
+
+- **Open in the middle of the action:** a shout, a dare, a mistake or a surprise
+  ("استنى استنى…", "لأ لأ لأ!", "حد يلحقنا!", "أتحداك…"). Never open with the
+  topic or the title ("حرف إيتا — الحرف التامن في الأبجدية", "إزاي تلعب…").
+- **Egyptian as it's spoken:** بجد، يلا، أهو، خالص، يا جماعة، وقعت في الفخ. No MSA
+  (الأبجدية، يُنطق، تعلّموا معنا، علشان نتعرف على) and no textbook words.
+- **Short, uneven lines.** Some are 2–3 words. React to things, don't describe
+  them. One joke or tease beats three facts.
+- **Talk to one person** (إنت / ابنك), and leave one thing unsaved for the video:
+  tease the answer, don't list everything in it.
+- **The ask is a game, not an instruction:** "اكتبلي في الكومنتات كلمة فيها الحرف
+  ده" or "ابعته لصاحبك اللي هيقع فيها", not "تابعونا للمزيد". One per caption.
+- 3–6 emojis that react (😱 😂 🏃), not one decorating the end of every line. No
+  ✨ bullet lists. At most one "!" per line, or none of them land.
+- Facts stay true and kid-safe: the energy comes from the voice, not from
+  invented claims.
+
+| Too formal | Like this |
+|---|---|
+| حرف إيتا Ⲏⲏ — الحرف التامن في الأبجدية القبطية ✏️ | استنى استنى… ده مش H! 😱 |
+| شكله زي H بس بينطق «ي» مش «هـ» | لو قلته «هـ» تبقى وقعت في الفخ 😂 |
+| احفظ الفيديو وابعته لحد بيتعلم قبطي | ابعته لصاحبك وشوف هيقع فيها ولا لأ 😏 |
+
+## Thumbnails (every post, all three video skills)
+
+**A designed cover, never a frame of the video.** `Cover.tsx` builds it from the
+app's characters, colors, fonts and the social backdrops; one `cover.json` per
+post, next to its `video.json` / `tutorial.json` / `whiteboard.json` (format:
+`CoverSpec` in `social/remotion/src/types.ts`, positions in px on 1080×1920).
+
+```json
+{
+  "title": ["الحق", "البالونة!"], "titleSize": 200, "titleY": 300,
+  "bg": "skyTop", "rays": "white",
+  "letter": {"id": "alpha", "x": 800, "y": 910, "size": 250, "rotate": 6},
+  "stickers": [{"emoji": "🎈", "x": 810, "y": 985, "size": 520, "rotate": 6}],
+  "cast": [{"who": "fofo", "pose": "surprised", "x": 850, "feet": 1960, "height": 760},
+           {"who": "nono", "pose": "jump", "x": 370, "feet": 1740, "height": 1010}],
+  "tag": "إزاي تلعبها؟", "tagY": 1490, "tagColor": "coral"
+}
+```
+
+- **Title:** 2–4 words on two lines, a reaction or a question that makes you
+  tap ("إحنا فين يا فوفو؟!", "ده مش حرف H!"), not the name of the video.
+- **One idea, one focal point.** Big faces with a big emotion (surprised, jump,
+  celebrate, angry, sneaky…), cropped by the bottom edge when that makes them
+  bigger. A hand or a head never covers another face or the letter.
+- **The taught letter** is huge and readable. Story videos: `backdrop` with the
+  episode's place and its guest character. Tutorials: the game's own object
+  (balloon, fish, chalk) with the letter on it. Whiteboard letters: no
+  characters, the letter itself (`both: true`) with reaction emojis.
+- **Change the colors from post to post** (`bg` + `rays`) so the grid isn't all
+  one color: coral+sunYellow, skyTop+white, leafGreen+sunYellow, deepTeal+mistBlue.
+- **Instagram's grid shows only y 240–1680:** title, letter, faces and tag stay
+  inside it (`titleY` ≥ 300, or 325 when
+  the first line starts with a tall letter like أ; `tagY` ≤ 1500).
+- `cd social/remotion && npm run cover -- <folder>` → `social/out/covers/<folder>.jpg`.
+  Look at it full size and at ~150 px wide (it must still read), and fix it
+  before showing the user. `npm run cover -- <folder> --release` replaces only
+  `thumbnail.jpg` of a finished release.
 
 ## Letter carousels (posted after each letter video)
 

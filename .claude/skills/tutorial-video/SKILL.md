@@ -13,6 +13,43 @@ Built on the social video engine (`social/remotion`), so read the
 `social-media` skill's **Git**, look, safe-area and release rules too: they
 apply here unless this skill says otherwise.
 
+## Instagram skills (`ig-*`)
+
+The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for
+the Instagram side of every post made with this skill:
+
+- **Hook / first line** (the title card and first spoken line): pick the shape from the 26 formulas in
+  `ig-reel/hooks.json` (`ig-reel`).
+- **Instagram caption in `post.md`**: write it with `ig-caption` (the first
+  ~125 characters are all the feed shows, one ask only) and run
+  `python3 .claude/skills/ig-caption/caption.py <file>` on it. On Arabic text only
+  the 125-character window, length, link and emoji checks count: it doesn't see
+  Arabic hashtags or Arabic asks, so count those by hand.
+- **English text** (subtitles, English captions): run it through `ig-human`.
+- Around a post: `ig-plan` (week), `ig-story` (stories), `ig-reply` /
+  `ig-comment` / `ig-dm`, `ig-audit` (insights), `ig-viral` (research),
+  `ig-profile`, `ig-repurpose`.
+
+**Egyptian Arabic and the English-only tools:** `hookscore.py`, `beats.py`,
+`humanize.py` and `detect.py` only understand English, so go through English:
+1. Write the line in Egyptian Arabic first, then translate it internally to
+   natural spoken English (same meaning, same punch, not word for word).
+2. Run the tool on the English: 3 hook options through `hookscore.py`, the whole
+   caption or script through `humanize.py --report` and `detect.py`.
+3. Fix what it flags (weak hook, generic phrase, all sentences the same length,
+   nothing concrete), then bring the fix back as **fresh Egyptian Arabic**, the
+   way a person in Cairo would say it, never a literal translation back.
+4. Read the Arabic once more on its own. If it sounds translated or like MSA,
+   rewrite it. The user only sees the Arabic (and the planned English
+   subtitles / captions), not the working translation.
+Timing stays on the Arabic (`estimate` / the real voice), not on `beats.py`:
+use it only to spot a slow or empty beat. Ignore flags that are about English
+wording only.
+
+The pack never posts anything. Where it disagrees with this skill's fixed
+decisions (lengths, hashtag counts, voice, layout), this skill wins; tell the
+user about the conflict instead of changing it.
+
 ## Git
 
 Same as social videos: **no new branch**. Only the engine, tools, assets and
@@ -225,8 +262,9 @@ ring and finger on a moving target with `speed`.
    ≥ 0) as `words` in `tutorial.json`. Captions and `shareAt` use those times.
 6. **When the user says it's done:** follow the social-media skill's "When
    the user says the video is done" (release with `npm run release --
-   <NN-game> <thumb-seconds>` — the logo intro is added; thumbnail on the
-   title card or a clear zoomed step; `post.md` with Instagram + TikTok
+   <NN-game>` — the logo intro is added; the thumbnail is a designed
+   `cover.json` in the tutorial's folder, never a frame: see "Thumbnails"
+   there; `post.md` in the "Caption voice" there, with Instagram + TikTok
    captions, "اللينك في البايو" / "Link in bio" while the address isn't final,
    and `#نونو_وفوفو` `#NonoAndFofo`).
 7. **Upload to Drive** (automatic, right after `post.md`, no need to ask):
