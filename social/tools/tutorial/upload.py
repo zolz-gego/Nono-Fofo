@@ -26,7 +26,7 @@ def main() -> None:
     files = [f for f in FILES if (out / f).exists()]
     missing = [f for f in FILES if f not in files]
     if not files:
-        sys.exit(f"nothing to upload in {out} (npm run release -- {folder} <thumb-seconds> first)")
+        sys.exit(f"nothing to upload in {out} (npm run release -- {folder} first)")
     if missing:
         print(f"warning: missing {', '.join(missing)} in {out}")
     if not shutil.which("rclone"):

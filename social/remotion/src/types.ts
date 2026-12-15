@@ -170,3 +170,23 @@ export type CarouselSpec = {
   sound: {ar: string; en: string}; // from letters.json unless the carousel's json sets it
   words: CarouselWord[];
 };
+
+// The designed cover (thumbnail) of a post: cover.json in the video's, the
+// tutorial's or the whiteboard letter's folder (npm run cover -- <folder>).
+// Positions are px on the 1080×1920 canvas.
+export type CoverSpec = {
+  id: string; // the folder, filled in by render.mjs
+  title: string[]; // 1–2 short Arabic lines (the last of two is bigger and yellow)
+  titleSize?: number; // default 190
+  titleY?: number;
+  bg?: string; // AppColors names: background and its rays
+  rays?: string;
+  focusY?: number; // where the rays start from
+  backdrop?: string; // a social image id (aswan-nile…) instead of the rays
+  letter?: {id: string; both?: boolean; x?: number; y?: number; size?: number; rotate?: number; color?: string; capital?: string; small?: string}; // keys come from letters.json
+  cast?: {who?: string; pose?: string; image?: string; x: number; feet: number; height: number; flip?: boolean; rotate?: number}[]; // back to front
+  stickers?: {emoji?: string; icon?: string; text?: string; x: number; y: number; size: number; rotate?: number; color?: string}[];
+  tag?: string; // pill under the picture
+  tagY?: number;
+  tagColor?: string;
+};

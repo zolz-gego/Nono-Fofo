@@ -13,7 +13,7 @@ The workflow is the `whiteboard-letter` skill (`.claude/skills/whiteboard-letter
 | `tools/upload.py` | Copies the release set (video, thumbnail, story, post.md) to Google Drive `gdrive:Whiteboard/<folder>/` (rclone) |
 | `tools/split.py` | Times the narration the user recorded (`voice/full.mp3`) per line (Whisper) |
 | `package.json` | The emoji (Fluent Emoji, MIT): run `npm install` here once |
-| `videos/<wb-NN-letter-ar>/` | *(local)* `whiteboard.json`, `script.md`, `voice/` |
+| `videos/<wb-NN-letter-ar>/` | *(local)* `whiteboard.json`, `cover.json` (the thumbnail), `script.md`, `voice/` |
 | `projects/<folder>/` | *(local)* the generated HyperFrames project |
 | `out/<folder>/` | *(local)* `video.mp4`, `thumbnail.jpg`, `story.mp4`, `post.md` |
 
@@ -22,7 +22,7 @@ cd social/whiteboard && npm install                                   # once
 tools/.venv/bin/python social/whiteboard/tools/split.py <folder>       # after the user drops voice/full.mp3
 node social/whiteboard/tools/build.mjs <folder>                         # -> projects/<folder>/
 tools/.venv/bin/python social/whiteboard/tools/render.py social/whiteboard/projects/<folder> social/whiteboard/out/<folder>/draft.mp4
-tools/.venv/bin/python social/whiteboard/tools/release.py <folder> --thumb <seconds>
+tools/.venv/bin/python social/whiteboard/tools/release.py <folder>                        # needs videos/<folder>/cover.json
 python3 social/whiteboard/tools/upload.py <folder>                      # after post.md: upload to Drive
 ```
 

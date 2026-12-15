@@ -12,6 +12,7 @@ from ElevenLabs (Eleven v3). The workflow lives in the `social-media` skill
 |---|---|
 | `videos/<NNN-slug>/script.md` | *(local only)* The ElevenLabs script: line files, v3 text with emotion tags, captions |
 | `videos/<NNN-slug>/video.json` | The scene list Remotion renders (format: `remotion/src/types.ts`) |
+| `<any post folder>/cover.json` | *(local only)* The designed thumbnail, for videos, tutorials and whiteboard letters (`CoverSpec` in `remotion/src/types.ts`, drawn by `components/Cover.tsx`) |
 | `videos/<NNN-slug>/voice/` | The voice MP3s from ElevenLabs, named after each line id |
 | `voices.md` | Nono's and Fofo's ElevenLabs voice prompts + v3 writing rules |
 | `assets/` | **Social-only** resources (catalogued below and in `assets/manifest.json`) |
@@ -47,7 +48,8 @@ Run inside `social/remotion` (first time: `npm install`).
 npm run studio                          # live preview / scrub in the browser
 npm run still -- 001-nono-hello 2.5     # one frame -> out/001-nono-hello@2.5s.jpg
 npm run render -- 001-nono-hello        # full video -> out/001-nono-hello.mp4
-npm run release -- 001-nono-hello 6.5   # finished post -> out/release/001-nono-hello/ (HQ video.mp4 + thumbnail.jpg)
+npm run cover -- 010-aswan-o           # the designed thumbnail (cover.json) -> out/covers/010-aswan-o.jpg (--release: into the release folder)
+npm run release -- 001-nono-hello       # finished post -> out/release/001-nono-hello/ (HQ video.mp4 + thumbnail.jpg)
 npm run intro                           # logo intro -> out/intro-landscape.mp4 + out/intro-portrait.mp4
 npm run still -- intro-portrait 12.5    # one intro frame
 tools/.venv/bin/python social/tools/synth_intro.py        # (from repo root) rebuild intro layout + score
