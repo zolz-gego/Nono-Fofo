@@ -8,6 +8,7 @@ remotion/src/generated/
 
 # Videos stay local: only resources (assets/), the engine and the skill are in git
 videos/
+songs/
 previews/
 remotion/src/intro/
 remotion/src/local/

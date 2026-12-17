@@ -17,6 +17,8 @@ from ElevenLabs (Eleven v3). The workflow lives in the `social-media` skill
 | `voices.md` | Nono's and Fofo's ElevenLabs voice prompts + v3 writing rules |
 | `assets/` | **Social-only** resources (catalogued below and in `assets/manifest.json`) |
 | `tools/split_voice.py` | Splits one ElevenLabs take into the per-line voice files |
+| `tools/clean_trials.py` | Deletes a finished post's drafts, test renders and takes, keeping the exported set (`<folder>`, then `--yes`) |
+| `songs/` | *(local)* Letter songs, one folder each: song, lyrics, video, thumbnail, captions (skill: `letter-song`) |
 | `tutorials/<NN-game>/` | *(local only)* Website how-to-play videos: `tutorial.json` (flow + voice lines), `script.md`, `voice/`, `recording/` (phone frames + step times); see the `tutorial-video` skill |
 | `tools/tutorial/find_letters.py` | Reads the Coptic letters on cream badges in a game screenshot (used by the tutorial recorder's game players) |
 | `tools/tutorial/upload.py` | Uploads a released tutorial (`out/release/<NN-game>/`) to Google Drive `Tutorials/<NN-game>/` with rclone |
