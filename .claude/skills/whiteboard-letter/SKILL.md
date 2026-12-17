@@ -11,7 +11,7 @@ English words, no English narration, no Latin transliterations on the board).
 **`social/whiteboard/`** (map: `social/whiteboard/README.md`), reused for every letter:
 - `engine/board.js`: the engine (plain JS); `tools/build.mjs` turns a spec into
   a HyperFrames project, `tools/render.py` renders it, `tools/release.py` makes
-  the release set, `tools/upload.py` puts it on Google Drive, `tools/split.py` times the user's recording per line.
+  the release set, `social/tools/upload_letter.py` puts it on Google Drive, `tools/split.py` times the user's recording per line.
 - `videos/<folder>/` (spec, script, voice), `projects/<folder>/` (generated) and
   `out/<folder>/` (exports) are local only.
 Fonts, music and the logo come from the app; SFX from `social/assets/sfx`.
@@ -224,10 +224,11 @@ Ask the user one MCQ at a time (AskUserQuestion) when something is unclear.
    «الفيديو كامل على البروفايل 👆»).
 6. **Upload to Drive** (automatic, right after `post.md` is written, no need to ask):
    ```bash
-   python3 social/whiteboard/tools/upload.py <folder>
+   python3 social/tools/upload_letter.py <NN-letter> handwriting
    ```
    → copies `video.mp4`, `thumbnail.jpg`, `story.mp4` and `post.md` (never
-   `draft.mp4`) to `gdrive:Whiteboard/<folder>/` with rclone (remote `gdrive:`).
+   `draft.mp4`) to `gdrive:Letters/<NN-letter>/handwriting/` with rclone (Drive has one folder
+   per letter; a new letter needs its line in `social/letters.json` first).
    Re-run it after any change to the release set (e.g. `--story-only`, edited
    `post.md`); unchanged files are skipped. Then send the user the files and say
    they're on Drive.
@@ -251,7 +252,7 @@ bundled in `social/remotion/node_modules` (no filters needed). For
 To change only the sound of a rendered video (e.g. a volume in `index.html`),
 `render.py <project> <out.mp4> [--hq] --audio-only` re-mixes the audio onto the
 existing picture (no frame render; the old file is kept as `*.orig.mp4`), then
-`release.py <folder> --story-only` remakes the story and `upload.py` replaces them on Drive.
+`release.py <folder> --story-only` remakes the story and `upload_letter.py <NN-letter> handwriting` replaces them on Drive.
 
 ## Avva Shenouda keys (Coptic font)
 
