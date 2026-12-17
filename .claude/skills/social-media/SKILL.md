@@ -313,6 +313,25 @@ look as the videos (AppColors, app fonts, Coptic in Avva keys), no characters.
    (composition `c<letter id>`, one frame per slide). Look at every slide
    (shrink copies with `sips -Z 500` into the scratchpad and Read them), then
    send them all to the user. Never commit them.
+5. **Caption:** write `social/carousels/<letter id>.post.md` (not in the out
+   folder, rendering wipes it): Instagram + TikTok in the "Caption voice", built
+   on the carousel's own words, with one word's meaning left as the tease. Slide 1
+   is the thumbnail (a carousel has no separate cover).
+6. **Upload:** see "Drive: one folder per letter".
+
+## Drive: one folder per letter
+
+On Google Drive the posts are grouped by letter, never by video type:
+`Letters/<NN-letter>/` (`01-alpha`, `02-ei`…, in release order) holds
+- `video/`: the story video (`video.mp4`, `thumbnail.jpg`, `post.md`)
+- `carousel/`: `01-thumbnail.png`, `02.png` … `10.png`, `post.md`
+- `handwriting/`: the whiteboard video (`video.mp4`, `thumbnail.jpg`, `story.mp4`, `post.md`)
+
+`social/letters.json` maps each letter to its three local folders; add a line for
+a new letter. Upload with
+`python3 social/tools/upload_letter.py <NN-letter> [video|carousel|handwriting]`
+(parts that aren't ready are skipped). Posts that aren't about a letter stay
+outside: the logo intro in `Videos/`, website tutorials in `Tutorials/`.
 
 ## Adding resources (always keep the catalog up to date)
 

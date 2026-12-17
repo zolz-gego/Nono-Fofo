@@ -1,0 +1,7 @@
+{
+  "01-alpha": {"video": "003-meet-nono-fofo", "carousel": "alpha", "handwriting": "wb-01-alpha-ar"},
+  "02-ei": {"video": "004-running-letter", "carousel": "ei", "handwriting": "wb-02-ei-ar"},
+  "03-iota": {"video": "008-sphinx-iota", "carousel": "iota", "handwriting": "wb-03-iota-ar"},
+  "04-ita": {"video": "009-khufu-ita", "carousel": "ita", "handwriting": "wb-04-eta-ar"},
+  "05-o": {"video": "010-aswan-o", "carousel": "o", "handwriting": "wb-05-o-ar"}
+}
