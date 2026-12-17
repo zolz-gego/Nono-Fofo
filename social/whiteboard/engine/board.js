@@ -98,8 +98,9 @@
     // Text centred on (cx, cy); `max` shrinks it to fit a width. `mark` = Avva key drawn in red.
     const text = (s, script, size, cx, cy, color = INK, opts = {}) => {
       const dur = opts.dur ?? Math.min(1.8, 0.4 + 0.07 * s.length * Math.sqrt(size / 100));
-      let w = env.width(s, script, size);
-      if (opts.max && w > opts.max) {
+      const space = opts.space ?? 0; // extra room between the letters
+      let w = env.width(s, script, size) + space * (s.length - 1);
+      if (opts.max && w > opts.max && !space) {
         size *= opts.max / w;
         w = opts.max;
       }
@@ -107,7 +108,7 @@
       const dir = script === 'ar' ? 'rtl' : 'ltr';
       const spans = opts.mark ? [...s].map((c) => ({text: c, color: c === opts.mark ? RED : color})) : [{text: s, color}];
       const op = addOp({kind: 'text', x: cx - w / 2, y: cy - h / 2, w, h, dir, chars: s.length, dur, tool: opts.tool ?? 'marker'});
-      items.push({kind: 'text', op, x: cx - w / 2, y: cy - h / 2, w, h, font: FONTS[script], size, weight: WEIGHT[script], dir, spans});
+      items.push({kind: 'text', op, x: cx - w / 2, y: cy - h / 2, w, h, font: FONTS[script], size, weight: WEIGHT[script], dir, spans, space});
       return {x: cx - w / 2, y: cy - h / 2, w, h};
     };
 
@@ -271,18 +272,27 @@
     // under it. Returns the word's box.
     const spelled = (w, size, cx, cy, maxW) => {
       let ws = w.spell.map((k) => env.width(k, 'cop', size));
-      let total = ws.reduce((a, b) => a + b, 0);
+      // the sounds under narrow letters (e.g. ⲃⲓⲥ) would touch and read as one Arabic
+      // word, so the Coptic letters are spaced out until every sound stands alone
+      const ss = w.spell.map((_, i) => (w.sounds && w.sounds[i] ? env.width(w.sounds[i], 'ar', size * 0.42) : 0));
+      let space = 0;
+      for (let i = 1; i < ws.length; i++) {
+        if (ss[i - 1] && ss[i]) space = Math.max(space, (ss[i - 1] + ss[i]) / 2 + size * 0.16 - (ws[i - 1] + ws[i]) / 2);
+      }
+      let total = ws.reduce((a, b) => a + b, 0) + space * (ws.length - 1);
       if (total > maxW) {
-        size *= maxW / total;
-        ws = ws.map((x) => (x * maxW) / total);
+        const k = maxW / total;
+        size *= k;
+        space *= k;
+        ws = ws.map((x) => x * k);
         total = maxW;
       }
-      text(w.spell.join(''), 'cop', size, cx, cy, INK, {mark: L.small, max: maxW, dur: Math.min(1.2, 0.3 + 0.12 * w.spell.length)});
+      text(w.spell.join(''), 'cop', size, cx, cy, INK, {mark: L.small, max: maxW, space, dur: Math.min(1.2, 0.3 + 0.12 * w.spell.length)});
       let x = cx - total / 2;
       w.spell.forEach((k, i) => {
         waitForLetter(i);
         if (w.sounds && w.sounds[i]) text(w.sounds[i], 'ar', size * 0.42, x + ws[i] / 2, cy + size * 0.78, k === L.small ? RED : GRAPHITE, {dur: 0.3, tool: 'pencil'});
-        x += ws[i];
+        x += ws[i] + space;
       });
       return {size, total};
     };
@@ -560,7 +570,7 @@
       if (it.kind === 'text') {
         const pad = it.h * 0.35;
         const el = document.createElement('div');
-        el.style.cssText = `position:absolute;left:${it.x - 30}px;top:${it.y - pad}px;width:${it.w + 60}px;height:${it.h + pad * 2}px;line-height:${it.h + pad * 2}px;text-align:center;white-space:nowrap;direction:${it.dir};font-family:${it.font};font-size:${it.size}px;font-weight:${it.weight};visibility:hidden`;
+        el.style.cssText = `position:absolute;left:${it.x - 30 + (it.space || 0) / 2}px;top:${it.y - pad}px;width:${it.w + 60}px;height:${it.h + pad * 2}px;line-height:${it.h + pad * 2}px;text-align:center;white-space:nowrap;direction:${it.dir};font-family:${it.font};font-size:${it.size}px;font-weight:${it.weight};letter-spacing:${it.space || 0}px;visibility:hidden`;
         el.innerHTML = it.spans.map((s) => `<span style="color:${s.color}">${s.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('');
         plane.appendChild(el);
         return (p) => {
