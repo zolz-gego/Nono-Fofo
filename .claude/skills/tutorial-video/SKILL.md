@@ -272,6 +272,12 @@ ring and finger on a moving target with `speed`.
    `thumbnail.jpg` and `post.md` to `gdrive:Tutorials/<NN-game>/` with rclone
    (remote `gdrive:`). Re-run it after any change to the release set. Then
    send the user the files, paste both captions, and say they're on Drive.
+8. **Delete the trials** (automatic, after the upload succeeds, no need to ask):
+   `python3 social/tools/clean_trials.py <NN-game>` lists them; check the list,
+   then run it again with `--yes`. Only the exported set stays (plus the script,
+   voice and other sources, so it can be edited and exported again). It refuses
+   if the exported set is incomplete. Also delete your own test renders in the
+   scratchpad, and tell the user what was deleted.
 
 ## Notes
 

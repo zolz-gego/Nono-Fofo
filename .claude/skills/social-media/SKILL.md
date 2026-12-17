@@ -187,6 +187,18 @@ When the user says a video is finished ("done", "it's ready", "ship it",
 4. **Deliver:** send `video.mp4`, `thumbnail.jpg` and `post.md` to the user, and
    paste both captions in the reply so they can copy them. All of it stays local
    (`social/out/` is git-ignored).
+5. **Delete the trials** (automatic, once the exported set is checked and delivered, no need to ask):
+   `python3 social/tools/clean_trials.py <NNN-slug>` lists them; check the list,
+   then run it again with `--yes`. Only the exported set stays (plus the script,
+   voice and other sources, so it can be edited and exported again). It refuses
+   if the exported set is incomplete. Also delete your own test renders in the
+   scratchpad, and tell the user what was deleted.
+   A carousel re-renders into its own folder, so it leaves no trials.
+
+## Song videos
+
+Letter songs (lyrics, YuE2 audio, video, upload, deleting the trials) have their
+own skill: **`letter-song`**. They live in `social/songs/<name>/`, not in `videos/`.
 
 ## Caption voice (every post, all three video skills)
 

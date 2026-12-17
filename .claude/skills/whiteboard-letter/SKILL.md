@@ -231,6 +231,12 @@ Ask the user one MCQ at a time (AskUserQuestion) when something is unclear.
    Re-run it after any change to the release set (e.g. `--story-only`, edited
    `post.md`); unchanged files are skipped. Then send the user the files and say
    they're on Drive.
+7. **Delete the trials** (automatic, after the upload succeeds, no need to ask):
+   `python3 social/tools/clean_trials.py <folder>` lists them; check the list,
+   then run it again with `--yes`. Only the exported set stays (plus the script,
+   voice and other sources, so it can be edited and exported again). It refuses
+   if the exported set is incomplete. Also delete your own test renders in the
+   scratchpad, and tell the user what was deleted.
 
 ## Rendering on this Mac
 
