@@ -9,6 +9,10 @@ description: >-
 
 # ig-carousel
 
+**Writing:** run every draft through the `humanizer` skill before showing it, then
+through this pack's own checks. Hooks, on-screen text and keywords keep the shape
+their formula needs.
+
 Carousels are the highest-dwell format on the grid, because a swipe is an
 interaction and a scroll is not. They also get a second chance: Instagram can
 show a carousel again starting from a later slide to someone who did not engage

@@ -10,6 +10,10 @@ description: >-
 
 # ig-story
 
+**Writing:** run every draft through the `humanizer` skill before showing it, then
+through this pack's own checks. Hooks, on-screen text and keywords keep the shape
+their formula needs.
+
 Stories are not a smaller feed. The feed is how strangers find you. Stories are
 how the people who already follow you decide whether you are a person worth
 buying from, and they are the only surface on Instagram where a tap turns into

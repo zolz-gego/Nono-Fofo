@@ -10,6 +10,10 @@ description: >-
 
 # ig-repurpose
 
+**Writing:** run every draft through the `humanizer` skill before showing it, then
+through this pack's own checks. Hooks, on-screen text and keywords keep the shape
+their formula needs.
+
 One good long asset contains four to six posts. Most people extract one and
 throw the rest away.
 

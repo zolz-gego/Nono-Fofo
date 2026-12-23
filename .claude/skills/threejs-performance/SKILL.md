@@ -5,6 +5,10 @@ description: "Measuring and optimizing three.js speed: render statistics, memory
 
 # Three.js Performance
 
+**Writing:** run any prose you write for a person while using this skill (replies,
+docs, copy, commit and PR text) through the `humanizer` skill before showing it.
+Leave code, commands and exact values alone.
+
 Targets three.js r186. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start

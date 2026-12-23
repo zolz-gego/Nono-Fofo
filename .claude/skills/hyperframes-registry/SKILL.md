@@ -9,6 +9,10 @@ description: About 450 ready-made HyperFrames blocks and components installed as
 
 # HyperFrames registry
 
+**Writing:** run any prose you write for a person while using this skill (replies,
+docs, copy, commit and PR text) through the `humanizer` skill before showing it.
+Leave code, commands and exact values alone.
+
 Starting from an item is faster and usually better than writing the effect yourself, and an installed item is ordinary source in your project: change it, cut it down, restyle it.
 
 ## Find and install

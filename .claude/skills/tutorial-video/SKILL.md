@@ -5,6 +5,14 @@ description: Make Arabic "how to play" tutorial videos (TikTok / Reels, 9:16) of
 
 # Website tutorial videos
 
+**Writing:** run everything you write with this skill through the `humanizer`
+skill before showing it: scripts, captions, subtitles, post text and replies. It
+is written for English, so for Egyptian Arabic look for the same habits (staged
+openers, "not X but Y", forced triads, closing morals, sales talk) and fix them
+in fresh Egyptian. Never let it change Coptic spellings, tashkeel, voice emotion
+tags, or the playful caption voice in `social-media`. This skill's fixed
+decisions win.
+
 A series of short Arabic videos that show kids (and parents) how to play each
 game on https://zolz-gego.github.io/Nono-Fofo/, one game per video, in the
 order of the games map (Level 1: fishing first, then the next stops).

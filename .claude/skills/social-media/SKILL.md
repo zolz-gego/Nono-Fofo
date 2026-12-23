@@ -5,6 +5,13 @@ description: Make Nono & Fofo TikTok / Instagram videos and photo carousels — 
 
 # Nono & Fofo social videos
 
+**Writing:** run everything you write with this skill through the `humanizer`
+skill before showing it: scripts, captions, subtitles, post text and replies. It
+is written for English, so for Egyptian Arabic look for the same habits (staged
+openers, "not X but Y", forced triads, closing morals, sales talk) and fix them
+in fresh Egyptian. Never let it change Coptic spellings, tashkeel, voice emotion
+tags, or the playful caption voice below. This skill's fixed decisions win.
+
 Everything lives in `social/` (map and asset catalog: `social/README.md`).
 Motion is Claude's job (Remotion, in code); voices are made by the user in
 ElevenLabs from the script Claude writes.

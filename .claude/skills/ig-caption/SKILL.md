@@ -10,6 +10,10 @@ description: >-
 
 # ig-caption
 
+**Writing:** run every draft through the `humanizer` skill before showing it, then
+through this pack's own checks. Hooks, on-screen text and keywords keep the shape
+their formula needs.
+
 One tool lives in this folder and it runs:
 
 ```bash

@@ -18,6 +18,13 @@
   7. Reply with both PR links.
 - Don't open a PR before the user says the task is completed.
 
+## Writing (every chat)
+
+- Use the `humanizer` skill (`.claude/skills/humanizer/SKILL.md`) for all prose: chat replies, docs, app text, captions, scripts, commit messages and PR text. Load it once per chat before the first piece of real writing, apply it privately, and show only the finished text.
+- It is written for English. In Egyptian Arabic, fix the same habits by rewriting in fresh Egyptian, and keep tashkeel, Coptic spellings, voice emotion tags and any wording the user approved.
+- Leave code, commands, paths, data and quotes alone. Rules set by the user or a project skill win over it.
+- Every skill in `.claude/skills/` points to it near the top. When you add or update a skill, make sure it has that note (updating a third-party skill overwrites it).
+
 ## UI conventions
 
 - Every screen's `Scaffold` uses `AppTopBar` (`app/lib/core/widgets/app_top_bar.dart`) as its `appBar`, so the logo shows on every screen. Inner pages pass `onLogoTap` to go home.

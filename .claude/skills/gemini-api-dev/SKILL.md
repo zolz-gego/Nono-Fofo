@@ -5,6 +5,10 @@ description: Use this skill when writing code that calls the Gemini API for text
 
 # Gemini API Development Skill
 
+**Writing:** run any prose you write for a person while using this skill (replies,
+docs, copy, commit and PR text) through the `humanizer` skill before showing it.
+Leave code, commands and exact values alone.
+
 ## Critical Rules (Always Apply)
 
 > [!IMPORTANT]
