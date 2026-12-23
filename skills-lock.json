@@ -10,10 +10,11 @@
     "humanizer": {
       "source": "blader/humanizer",
       "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "ref": "main",
       "sourceType": "github",
       "installMode": "copy",
       "skillPath": "skills/humanizer/SKILL.md",
-      "computedHash": "98918c213204a96596607da8b9f764e46d66df2d7a5de469f41f6b88e52dbcb8"
+      "computedHash": "efea881ac3153eaea91888b719c7f1098c2704d88edfd7387d0c82c6932efd12"
     },
     "hyperframes": {
       "source": "heygen-com/hyperframes",
