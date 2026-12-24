@@ -544,6 +544,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get snakesWhatSound => 'How do you say this letter?';
+
+  @override
+  String get snakesWhichSound => 'Which letter says this?';
+
+  @override
   String get snakesWhatName => 'What\'s this letter\'s name?';
 
   @override

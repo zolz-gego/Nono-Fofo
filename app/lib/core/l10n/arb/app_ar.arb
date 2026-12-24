@@ -440,6 +440,8 @@
       }
     }
   },
+  "snakesWhatSound": "الحرف ده بيتنطق إزاي؟",
+  "snakesWhichSound": "أنهي حرف بيتنطق كده؟",
   "snakesWhatName": "اسم الحرف ده إيه؟",
   "snakesWhichLetter": "فين حرف {name}؟",
   "@snakesWhichLetter": {

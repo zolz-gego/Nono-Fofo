@@ -595,6 +595,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get snakesWhatSound => 'الحرف ده بيتنطق إزاي؟';
+
+  @override
+  String get snakesWhichSound => 'أنهي حرف بيتنطق كده؟';
+
+  @override
   String get snakesWhatName => 'اسم الحرف ده إيه؟';
 
   @override
