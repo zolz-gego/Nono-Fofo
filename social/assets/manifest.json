@@ -419,6 +419,16 @@
       "desc": "Tutorial highlight ring appears: tiny glassy shimmer",
       "duration": 1.18
     },
+    "mg_fly_buzz": {
+      "file": "sfx/mg_fly_buzz.wav",
+      "desc": "A fly buzzes past: thin wobbling buzz that comes closer and leaves",
+      "duration": 1.29
+    },
+    "mg_elephant": {
+      "file": "sfx/mg_elephant.wav",
+      "desc": "Small friendly elephant trumpet: two brassy rising notes",
+      "duration": 1.57
+    },
     "mg_stone_wake": {
       "file": "sfx/mg_stone_wake.wav",
       "desc": "Statues wake up: stone grinding and cracking, crumbling dust, magic shimmer",

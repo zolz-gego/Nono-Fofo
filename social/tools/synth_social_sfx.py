@@ -270,6 +270,24 @@ def _():
     return reverb(m.out(), 0.25)
 
 
+@sfx("mg_fly_buzz", "A fly buzzes past: thin wobbling buzz that comes closer and leaves", 0.55)
+def _():
+    d = 1.3
+    t = np.linspace(0, d, int(SR * d), endpoint=False)
+    f = 205 + 28 * np.sin(2 * np.pi * 1.7 * t) + 9 * np.sin(2 * np.pi * 11 * t)
+    buzz = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.75 + 0.25 * np.sin(2 * np.pi * 31 * t))
+    return svf(buzz, 900 + 900 * hump(d), q=1.4, mode="bp") * hump(d)
+
+
+@sfx("mg_elephant", "Small friendly elephant trumpet: two brassy rising notes", 0.6)
+def _():
+    def toot(f0, f1, d):
+        f = sweep(f0, f1, d, "fast") * (1 + 0.025 * np.sin(2 * np.pi * 23 * np.linspace(0, d, int(SR * d), endpoint=False)))
+        x = np.tanh(2.5 * osc(f, d) + 0.8 * osc(f * 2, d))
+        return svf(x + 0.12 * noise(d), 1900, q=1.1, mode="lp") * np.minimum(1, hump(d) * 2.2)
+    return reverb(Mix().add(toot(330, 520, 0.2), 0, 0.7).add(toot(420, 740, 0.5), 0.2).out(), 0.12)
+
+
 # ================================================================ render
 
 def main(only):
