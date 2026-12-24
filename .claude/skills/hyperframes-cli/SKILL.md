@@ -9,6 +9,10 @@ description: HyperFrames CLI - scaffold, check frames, edit timelines, preview, 
 
 # HyperFrames CLI
 
+**Writing:** run any prose you write for a person while using this skill (replies,
+docs, copy, commit and PR text) through the `humanizer` skill before showing it.
+Leave code, commands and exact values alone.
+
 Run `npx hyperframes <command>` unless the project gives a wrapper; then use the wrapper. It needs Node.js 22+ and FFmpeg. Every command has `--help`; most take `--json`, and a failure prints `✗ …`, a `Fix:` line and exits non-zero.
 
 A `--json` result may carry `_meta.updateNotice`: a newer HyperFrames release is out. Pass it to the person once per conversation, in your own words, at a natural pause; updating is theirs to decide.

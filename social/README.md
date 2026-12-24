@@ -87,6 +87,8 @@ npm run render -- 01-fishing            # a tutorial folder works with still / r
 | `mg_pose_swap` | Quick "fwip" | Pose change (automatic) |
 | `mg_slide_up` / `mg_slide_down` | Slide whistle | Rising / dropping things |
 | `mg_vortex` | Spinning wind that rises, wobbly whistle, sparkles | The magic swirl (دوامة) opening / pulling the brothers in (010) |
+| `mg_fly_buzz` | Thin wobbling buzz that comes closer and leaves | A fly flying around (011) |
+| `mg_elephant` | Small friendly two-note trumpet | An elephant lifts its trunk (011) |
 | `mg_logo_sting` | Darbuka + qanun run + sparkles | End card (automatic) |
 | `mg_sparkle` | Magic shimmer | Stars, shining letters |
 | `mg_ta_da` | Marimba + bell reveal | Big moment / catchphrase |

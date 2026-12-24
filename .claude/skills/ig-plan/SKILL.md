@@ -9,6 +9,10 @@ description: >-
 
 # ig-plan
 
+**Writing:** run every draft through the `humanizer` skill before showing it, then
+through this pack's own checks. Hooks, on-screen text and keywords keep the shape
+their formula needs.
+
 The control room. Everything else in this pack executes; this decides what gets
 executed. Run it once a week, on the same day.
 

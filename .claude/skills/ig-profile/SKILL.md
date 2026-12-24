@@ -10,6 +10,10 @@ description: >-
 
 # ig-profile
 
+**Writing:** run every draft through the `humanizer` skill before showing it, then
+through this pack's own checks. Hooks, on-screen text and keywords keep the shape
+their formula needs.
+
 Almost everybody optimises the wrong thing here. The profile is not a
 storefront people browse. It is a **decision screen**, arrived at from one
 reel, and it gets about three seconds to answer one question: is there more of

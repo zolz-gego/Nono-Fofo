@@ -7,6 +7,15 @@
       "skillPath": "skills/gemini-api-dev/SKILL.md",
       "computedHash": "38a616b2d5e40a6d32dff294ce043404af08121503bd7a86ba0cf177af68ac5f"
     },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "ref": "main",
+      "sourceType": "github",
+      "installMode": "copy",
+      "skillPath": "skills/humanizer/SKILL.md",
+      "computedHash": "efea881ac3153eaea91888b719c7f1098c2704d88edfd7387d0c82c6932efd12"
+    },
     "hyperframes": {
       "source": "heygen-com/hyperframes",
       "sourceType": "github",

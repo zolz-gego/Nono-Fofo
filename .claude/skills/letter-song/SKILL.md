@@ -5,6 +5,14 @@ description: Make a Nono & Fofo letter song from start to finish — write the E
 
 # Letter songs
 
+**Writing:** run everything you write with this skill through the `humanizer`
+skill before showing it: scripts, captions, subtitles, post text and replies. It
+is written for English, so for Egyptian Arabic look for the same habits (staged
+openers, "not X but Y", forced triads, closing morals, sales talk) and fix them
+in fresh Egyptian. Never let it change tashkeel, ear spellings, the song's
+repetition and rhymes, or lyrics the user has edited or approved. This skill's
+fixed decisions win.
+
 One short song that teaches one letter, or two that sound alike. Example:
 Ⲉ vs Ⲓ, `social/songs/ei-iota/`. The order is fixed, and each step waits for
 the user's OK:

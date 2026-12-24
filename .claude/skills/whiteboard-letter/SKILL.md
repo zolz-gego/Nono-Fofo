@@ -5,6 +5,14 @@ description: Make a whiteboard-animation reel (TikTok / Instagram, ~80–110 s) 
 
 # Whiteboard letter videos
 
+**Writing:** run everything you write with this skill through the `humanizer`
+skill before showing it: scripts, captions, subtitles, post text and replies. It
+is written for English, so for Egyptian Arabic look for the same habits (staged
+openers, "not X but Y", forced triads, closing morals, sales talk) and fix them
+in fresh Egyptian. Never let it change Coptic spellings, letter-by-letter
+spelling, tashkeel, voice emotion tags, or the playful caption voice in
+`social-media`. This skill's fixed decisions win.
+
 One Coptic letter per video, portrait 1080×1920, 30 fps, **Arabic only** (no
 English words, no English narration, no Latin transliterations on the board).
 **Always HyperFrames, never Remotion.** Everything lives in its own folder,

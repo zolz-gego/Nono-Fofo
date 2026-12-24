@@ -11,6 +11,10 @@ description: >-
 
 # ig-human
 
+**Start with `humanizer`:** rewrite the draft with the `humanizer` skill first (it
+handles sentence shape, staging and filler), then run the two tools below to catch
+invisible characters and leftover stock words and to score the result.
+
 Two tools live in this folder and they both actually run. Use them. Do not
 eyeball this.
 
