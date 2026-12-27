@@ -189,10 +189,24 @@ skill go in git.
 
 More options (example: `social/whiteboard/videos/wb-02-ei-ar`):
 - **Hand-writing** (a fact on the facts panel): `"hand": {"box": [w, h], "scale": 1, "strokes": [{"d": "M… C…", "at": "نص دايرة", "num": [x, y], "head": "M… L… L…", "dur": 1.4}]}`: each stroke in ink (M/L/C/Q only, box coordinates), its red number at `num`, a red arrowhead `head`.
-- **Spelling letter by letter**: a word's `"spell": ["e", "h", "o", "ov"]` (Avva keys, a digraph as one part) writes the whole word at the start of the line, then pencils each letter's sound under it when the narrator names it (at the phrase holding the k-th «بيقول»). An Arabic word can have its own spelling line `spellSay`; on a Coptic word the spelling is part of `say` (the transliteration follows the last «...», the meaning «يعني»).
+- **Spelling letter by letter**: a word's `"spell": ["e", "h", "o", "ov"]` (Avva keys, a digraph as one part) writes the whole word at the start of the line, then pencils each letter's sound under it when the narrator names it (at the phrase holding the k-th «بيقول» or «بيتقال»; use one of them per line). An Arabic word can have its own spelling line `spellSay`; on a Coptic word the spelling is part of `say` (the transliteration follows the last «...», the meaning «يعني»).
 - **One screen per word**: a section's `"screens": true` gives every word its own panel (and the `note` its own, with an optional `title`); the camera pans to each. Layout: Coptic word spelled big on top, under each letter (in pencil, grey) the Arabic letter of `"sounds": ["إ", "ب", "ر", "ة"]`, the drawing, then the marker writes the Arabic word (RTL) when the narrator says it, then the meaning. More than 4 panels → 3 columns; the recap still shows them all.
 - **Section `note`**: `{"say": "...", "rows": [...]}` written under the words (e.g. a church verse with the section's words in it).
 - **Row parts**: `"at": "words"` = the pen waits until the narrator says them; `"join": true` = no gap (one Latin word with a red letter, laid left to right); `"mark": true` = the taught letter in red inside a Coptic part. Long rows shrink to fit.
+
+- **Scenes (`"fx": true`, the current standard; example: `wb-06-omega-ar`)**: every fact gets its own
+  screen with `"items": [...]`, a free layout in panel px (keep words inside y 150–1540). Each item has `k`,
+  `x`, `y`, `size`, a colour `c`, and its cue: `at` = words of the line (+ `nth`, `delay`), or `t` seconds.
+  By the pen: `text` (`under`, `box`), `icon`, `stroke`, `drawing`. On their own: anything with `pop` or
+  `free`, plus `emoji` (`keys` = motion path), `morph` (shape `from` → `to`), `count` (number counting up),
+  `glow`, `rays`, `confetti`, `shake`. Any item: `sfx`/`vol`, `sway`, `pulse`, `off`. A fact can have
+  `lead` / `tail` seconds. `extras` adds items to the intro lines, words and end; `note.items` lays out the
+  verse; `recap.items` + `dive` zooms out, then into a summary screen. `names` on a Coptic word shows a big
+  card of each letter as it's named (never leave half the screen empty during spelling).
+- **Line drawings** (`"drawings": {"id": "folder"}`): the pen traces the lines, then the colours spread.
+  The folder holds `paths.json`, `line.png`, `color.png`; copy and adapt `videos/wb-06-omega-ar/art/make_art.py`.
+- `customIcons`: own icons `{size, stroke, body, color}`. `intro.name` overrides the name (hamza).
+  Font `gr` = Greek capitals (Comfortaa, OFL, `engine/fonts/`). Music shorter than the video loops by itself.
 
 Every `say` (and `spellSay`, `note.say`) is one script line (without tags), in board order. Row parts are in
 reading order: `s` = font (ar / cop / en), `c` = red / blue, `box` = red box,
@@ -285,6 +299,10 @@ bundled in `social/remotion/node_modules` (no filters needed). For
 `npx hyperframes check` / `preview` / `snapshot`, put the wrappers it writes to
 `$TMPDIR/ffwrap` on PATH. If the user installs ffmpeg (`brew install ffmpeg`),
 `npx hyperframes render` works directly.
+
+The user often checks drafts on a phone: send a light one with
+`render.py <project> <out>/draft-360.mp4 --preview` (360×640, ~5 MB) and export
+the full quality only once they approve it.
 
 To change only the sound of a rendered video (e.g. a volume in `index.html`),
 `render.py <project> <out.mp4> [--hq] --audio-only` re-mixes the audio onto the
