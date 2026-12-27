@@ -6,7 +6,7 @@ social/letters.json says which story video, carousel and whiteboard video belong
 to each letter. On Drive every letter gets the same three folders:
 
     Letters/<NN-letter>/video/        video.mp4, thumbnail.jpg, post.md
-    Letters/<NN-letter>/carousel/     01-thumbnail.png, 02.png ... 10.png, post.md
+    Letters/<NN-letter>/carousel/     instagram/ and tiktok/ (01-thumbnail.png, 02.png ...), post.md
     Letters/<NN-letter>/handwriting/  video.mp4, thumbnail.jpg, story.mp4, post.md
 
 Parts that aren't released yet are skipped with a message. Re-running replaces
@@ -17,6 +17,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SOCIAL = Path(__file__).resolve().parents[1]
@@ -27,9 +28,13 @@ PARTS = ["video", "carousel", "handwriting"]
 def files_for(part: str, name: str) -> dict[str, Path]:
     """Name on Drive -> local file."""
     if part == "carousel":
-        slides = sorted((SOCIAL / "out/carousels" / name).glob("[0-9][0-9].png"))
-        files = {("01-thumbnail.png" if s.stem == "01" else s.name): s for s in slides}
-        files.setdefault("01-thumbnail.png", SOCIAL / "out/carousels" / name / "01.png")
+        out = SOCIAL / "out/carousels" / name
+        # One set per app; carousels rendered before omega only have the 9:16 slides.
+        sets = ["instagram/", "tiktok/"] if (out / "tiktok").exists() else [""]
+        files = {}
+        for d in sets:
+            files[f"{d}01-thumbnail.png"] = out / d / "01.png"
+            files |= {f"{d}{s.name}": s for s in sorted((out / d).glob("[0-9][0-9].png")) if s.stem != "01"}
         # The caption lives with the word list: rendering wipes out/carousels/<name>/.
         files["post.md"] = SOCIAL / "carousels" / f"{name}.post.md"
         return files
@@ -51,14 +56,21 @@ def main() -> None:
         sys.exit("rclone not found (brew install rclone, then rclone config)")
     letter = args[0]
     for part in args[1:] or PARTS:
+        if part not in letters[letter]:
+            print(f"{part}: skipped, not in letters.json yet")
+            continue
         files = files_for(part, letters[letter][part])
         missing = [n for n, p in files.items() if not p.exists()]
         if missing:
             print(f"{part}: skipped, not ready (missing {', '.join(missing)})")
             continue
-        for name, path in files.items():
-            target = f"{DEST}/{letter}/{part}/{name}"
-            subprocess.run(["rclone", "copyto", str(path), target, *extra], check=True)
+        # One rclone run for the whole part: links in a temp folder, named as on Drive.
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, path in files.items():
+                link = Path(tmp) / name
+                link.parent.mkdir(parents=True, exist_ok=True)
+                link.symlink_to(path)
+            subprocess.run(["rclone", "copy", "--copy-links", tmp, f"{DEST}/{letter}/{part}", *extra], check=True)
         print(f"{part}: {len(files)} files -> {DEST}/{letter}/{part}")
 
 

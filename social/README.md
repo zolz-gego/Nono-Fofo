@@ -24,6 +24,7 @@ from ElevenLabs (Eleven v3). The workflow lives in the `social-media` skill
 | `tools/tutorial/upload.py` | Uploads a released tutorial (`out/release/<NN-game>/`) to Google Drive `Tutorials/<NN-game>/` with rclone |
 | `letters.json` | Which story video, carousel and whiteboard video belong to each letter (add a line for every new letter) |
 | `tools/upload_letter.py` | Uploads a letter's posts to Google Drive `Letters/<NN-letter>/{video,carousel,handwriting}/`, each with its thumbnail and caption (rclone) |
+| `remotion/src/components/CarouselScenes.tsx` | Full-slide pictures for letter carousels (`scene` on a word), the illustrated cover and the line that joins the slides |
 | `whiteboard/` | Whiteboard letter videos (HyperFrames): engine, tools, and the local letter specs / projects / exports; see `whiteboard/README.md` |
 | `tools/synth_social_sfx.py` | Synthesizes the social sound effects into `assets/sfx/` |
 | `tools/synth_intro.py` | *(local only)* Logo intro: cuts the logo into blocks and composes its score |

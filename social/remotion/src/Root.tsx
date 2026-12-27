@@ -1,6 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {Carousel, CAROUSEL_H, CAROUSEL_W} from './components/Carousel';
+import {Carousel, CAROUSEL_H, CAROUSEL_IG_H, CAROUSEL_W} from './components/Carousel';
 import {Cover} from './components/Cover';
 import {carousels, tutorials, videos} from './generated/data';
 import {LocalCompositions} from './generated/local';
@@ -62,6 +62,10 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={spec.words.length + 1}
         defaultProps={{spec}}
       />
+    ))}
+    {/* the same slides in Instagram's 4:5, id "c<name>-ig" */}
+    {carousels.map((spec) => (
+      <Composition key={spec.id} id={`c${spec.id}-ig`} component={Carousel} width={CAROUSEL_W} height={CAROUSEL_IG_H} fps={FPS} durationInFrames={spec.words.length + 1} defaultProps={{spec, ig: true}} />
     ))}
     {/* the designed thumbnail: npm run cover passes the folder's cover.json */}
     <Composition id="cover" component={Cover} width={W} height={H} fps={FPS} durationInFrames={1} defaultProps={{spec: {id: 'cover', title: ['نونو', 'وفوفو!']}}} />

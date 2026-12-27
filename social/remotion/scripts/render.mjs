@@ -1,6 +1,6 @@
 // npm run render -- <video-folder>            -> social/out/<folder>.mp4
 // npm run still  -- <video-folder> [seconds]  -> social/out/<folder>@<s>s.jpg
-// npm run carousel -- <name>                -> social/out/carousels/<name>/NN.png (one per slide, lossless)
+// npm run carousel -- <name>                -> social/out/carousels/<name>/{instagram,tiktok}/NN.png (4:5 and 9:16, one per slide, lossless)
 // npm run intro                               -> social/out/intro-landscape.mp4 + intro-portrait.mp4
 // npm run still  -- intro-landscape [seconds] (or intro-portrait) for an intro still
 // The same commands take a tutorial folder (social/tutorials/<folder>, composition t<folder>).
@@ -62,15 +62,20 @@ if (mode === 'intro') {
   process.exit(0);
 }
 if (mode === 'carousel') {
-  // npm run carousel -- <name>  -> social/out/carousels/<name>/01.png, 02.png, ... (lossless, ready to post)
+  // npm run carousel -- <name>  -> social/out/carousels/<name>/tiktok/01.png ... (9:16) and
+  // instagram/01.png ... (4:5, 1080x1350: never needs cropping), lossless, ready to post
   const dir = path.join(OUT, 'carousels', id);
+  const slides = (comp, to) => {
+    run(['render', 'src/index.ts', comp, to, '--sequence', '--image-format=png']);
+    for (const f of fs.readdirSync(to).sort()) {
+      const n = Number(f.match(/(\d+)\.png$/)?.[1]);
+      if (!Number.isNaN(n)) fs.renameSync(path.join(to, f), path.join(to, `${String(n + 1).padStart(2, '0')}.png`));
+    }
+    console.log(`carousel -> ${to}`);
+  };
   fs.rmSync(dir, {recursive: true, force: true});
-  run(['render', 'src/index.ts', `c${id}`, dir, '--sequence', '--image-format=png']);
-  for (const f of fs.readdirSync(dir).sort()) {
-    const n = Number(f.match(/(\d+)\.png$/)?.[1]);
-    if (!Number.isNaN(n)) fs.renameSync(path.join(dir, f), path.join(dir, `${String(n + 1).padStart(2, '0')}.png`));
-  }
-  console.log(`carousel -> ${dir}`);
+  slides(`c${id}`, path.join(dir, 'tiktok'));
+  slides(`c${id}-ig`, path.join(dir, 'instagram'));
   process.exit(0);
 }
 if (!id) {

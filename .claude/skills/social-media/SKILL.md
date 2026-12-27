@@ -277,7 +277,11 @@ post, next to its `video.json` / `tutorial.json` / `whiteboard.json` (format:
 A photo carousel for Instagram and TikTok that follows a letter's video. Same
 look as the videos (AppColors, app fonts, Coptic in Avva keys), no characters.
 
-**Slides (9:16, 1080×1920, text inside `SAFE`):**
+**Always two exports of the same slides:** `instagram/` at 1080×1350 (4:5, posts
+without any cropping) and `tiktok/` at 1080×1920 (9:16, text inside `SAFE`). Never
+deliver only one, and check both: the Instagram one is laid out again, not cropped.
+
+**Slides:**
 1. **The letter:** "حرف اي · The letter Ei", capital and small tiles
    (كبير / Capital, صغير / Small), the name in Arabic and English, and
    "بينطق ي · says "e"".
@@ -290,6 +294,17 @@ look as the videos (AppColors, app fonts, Coptic in Avva keys), no characters.
    - **English word** written in Coptic letters: Coptic / English word / Arabic meaning.
    - **Coptic word** (real Coptic), 4 lines: Coptic / sound in Arabic letters /
      sound in English letters / meaning (Arabic · English).
+
+**Illustrated version (first made for omega):** give each word a `"scene"` and
+the slide becomes a full picture drawn in code where the taught letter *is*
+something from the word (ship's captain, bulb filament, raised arms), with the
+word card under it, a tag for the kind of word and one line running through all
+the slides. Pictures live in `SCENES` / `COVERS` in
+`remotion/src/components/CarouselScenes.tsx` (a cover is keyed by the letter id
+and shows the json's `"hook"`). A new letter needs its own scenes, drawn from its
+real glyph: the same coral letter, whole and easy to spot, in every picture
+(no letter bent into animal parts; people are clearly kids: a girl, a boy, a
+Black boy). Words without a `scene` keep the emoji layout.
 
 **Workflow (one question at a time):**
 1. **Agree the 9 words first.** Read the letter's video (`script.md` keywords)
@@ -316,22 +331,32 @@ look as the videos (AppColors, app fonts, Coptic in Avva keys), no characters.
 3. **Sample first:** put just 2 words in (one Arabic, one Coptic), render, show
    the user, then add all 9 once they approve.
 4. **Render / export:** `cd social/remotion && npm run carousel -- <letter id>`
-   writes lossless PNGs `social/out/carousels/<letter id>/01.png … 10.png`
-   (composition `c<letter id>`, one frame per slide). Look at every slide
+   writes lossless PNGs to `social/out/carousels/<letter id>/instagram/01.png … 10.png`
+   and `…/tiktok/01.png … 10.png` (compositions `c<letter id>-ig` and `c<letter id>`,
+   one frame per slide). Look at every slide of both sets
    (shrink copies with `sips -Z 500` into the scratchpad and Read them), then
    send them all to the user. Never commit them.
 5. **Caption:** write `social/carousels/<letter id>.post.md` (not in the out
    folder, rendering wipes it): Instagram + TikTok in the "Caption voice", built
    on the carousel's own words, with one word's meaning left as the tease. Slide 1
    is the thumbnail (a carousel has no separate cover).
-6. **Upload:** see "Drive: one folder per letter".
+6. **When the user approves it, finish without asking again:**
+   - add the letter to `social/letters.json` (leave out parts that don't exist yet);
+   - **push straight to `dev`**, no branch or PR (this overrides `CLAUDE.md` for
+     carousels): only the shared files this carousel changed (engine, tools,
+     `letters.json`, README, this skill), never the slides or word lists. The
+     checkout often holds unrelated work, so commit from a temporary worktree of
+     `origin/dev`, check the diff there, `git push origin HEAD:dev`, remove it;
+   - **upload to Drive:** `python3 social/tools/upload_letter.py <NN-letter> carousel`,
+     then list the folder to check it (see "Drive: one folder per letter").
 
 ## Drive: one folder per letter
 
 On Google Drive the posts are grouped by letter, never by video type:
 `Letters/<NN-letter>/` (`01-alpha`, `02-ei`…, in release order) holds
 - `video/`: the story video (`video.mp4`, `thumbnail.jpg`, `post.md`)
-- `carousel/`: `01-thumbnail.png`, `02.png` … `10.png`, `post.md`
+- `carousel/`: `instagram/` and `tiktok/`, each with `01-thumbnail.png`, `02.png` … `10.png`, plus one `post.md`
+  (letters before omega have only the 9:16 slides, directly in `carousel/`)
 - `handwriting/`: the whiteboard video (`video.mp4`, `thumbnail.jpg`, `story.mp4`, `post.md`)
 
 `social/letters.json` maps each letter to its three local folders; add a line for
