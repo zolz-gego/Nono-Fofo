@@ -11,6 +11,7 @@ Remove this once `brew install ffmpeg` is done: then `npx hyperframes render` wo
 
 Run (from the repo root): tools/.venv/bin/python social/whiteboard/tools/render.py social/whiteboard/projects/<folder> [out.mp4] [--hq]
 --hq: the release encode (H.264 CRF 12 slow, AAC 320k) instead of the draft one.
+--preview: a light 360x640 file for checking on a phone.
 --audio-only: keep the picture of the existing out.mp4 and only re-mix its sound
   (e.g. after changing a volume in index.html); the old file is kept as *.orig.mp4.
 """
@@ -49,6 +50,7 @@ def tools_path() -> str:
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     hq = "--hq" in sys.argv
+    preview = "--preview" in sys.argv
     audio_only = "--audio-only" in sys.argv
     if not args:
         sys.exit(__doc__)
@@ -72,7 +74,7 @@ def main() -> None:
         if audio_only:
             raise _Skip
         index.write_text(re.sub(r"\s*<audio[^>]*></audio>", "", html))
-        subprocess.run(["npx", "--yes", "hyperframes@0.9.9", "render", "--format", "png-sequence", "-o", str(frames), "--quiet"], cwd=proj, env=env, check=True)
+        subprocess.run(["npx", "--yes", "hyperframes@0.9.9", "render", "--format", "png-sequence", "-o", str(frames), "--workers", "6", "--quiet"], cwd=proj, env=env, check=True)
     except _Skip:
         pass
     finally:
@@ -123,8 +125,9 @@ def main() -> None:
         return
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", str(frames / "frame_%06d.png"), "-i", str(wav),
-         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "12" if hq else "16", "-preset", "slow" if hq else "medium",
-         "-c:a", "aac", "-b:a", "320k" if hq else "256k", "-movflags", "+faststart", "-shortest", str(out)],
+         *(["-s", "360x640"] if preview else []),
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "12" if hq else "25" if preview else "16", "-preset", "slow" if hq else "medium",
+         "-c:a", "aac", "-b:a", "320k" if hq else "96k" if preview else "256k", "-movflags", "+faststart", "-shortest", str(out)],
         env=env, check=True,
     )
     shutil.rmtree(frames, ignore_errors=True)
