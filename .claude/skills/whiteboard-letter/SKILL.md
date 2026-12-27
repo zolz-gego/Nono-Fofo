@@ -25,6 +25,35 @@ English words, no English narration, no Latin transliterations on the board).
 Fonts, music and the logo come from the app; SFX from `social/assets/sfx`.
 Example: `social/whiteboard/videos/wb-01-alpha-ar`.
 
+## The bar: go above and beyond
+
+The user's standing order for everything made with this skill:
+
+> Go above and beyond. Don't give me your usual default work. Surprise me, and
+> don't stop until you are proud of it.
+
+- **Dig for the letter's story.** Before the script, look past the name, rank
+  and sound for the true thing that makes people say "really?": where its shape
+  came from, a word Egyptians still use, a trap it sets for people who know
+  English. Check every fact, and leave out one you can't confirm.
+- **Give every video one surprise on the board:** a drawing that grows out of
+  the letter itself, a wrong guess the pen crosses out, two words that turn out
+  to be related, a recap where the whole board makes a picture. Put it in the
+  script table so the user can approve it. Look at the last letters and don't
+  repeat theirs.
+- **Make the board beautiful at every pause:** balanced, with colourful
+  drawings, nothing cramped or half empty, and the pen arriving exactly with the
+  word.
+- **Before the user sees a draft, go through it panel by panel** and ask whether
+  a child would remember this letter tomorrow, and by what. Fix the weakest
+  panel, render again, and repeat until you're proud of it.
+- **Surprise inside the rules.** The fixed decisions still hold: the order, the
+  look, letter-by-letter spelling and the script approval. If a great idea
+  breaks one, make the agreed version and pitch the idea next to it. Going
+  further means better, never longer, busier or invented.
+- **Hand it over straight:** point out the surprise in one line, and name
+  anything you still aren't sure of.
+
 ## Instagram skills (`ig-*`)
 
 The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for
