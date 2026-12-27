@@ -16,6 +16,35 @@ Everything lives in `social/` (map and asset catalog: `social/README.md`).
 Motion is Claude's job (Remotion, in code); voices are made by the user in
 ElevenLabs from the script Claude writes.
 
+## The bar: go above and beyond
+
+The user's standing order for everything made with this skill:
+
+> Go above and beyond. Don't give me your usual default work. Surprise me, and
+> don't stop until you are proud of it.
+
+- **Start from an idea.** Look at the last few posts (covers, scripts,
+  `video.json`) so this one doesn't reuse their joke, opening, layout or camera
+  moves. Think of several ideas, drop the ones anyone would think of first, and
+  bring the user the one you'd want to watch twice.
+- **Give every post one moment worth sending to a friend:** a gag that pays off
+  later, a letter hiding in the scenery, a place in Egypt doing something odd,
+  an answer from Fofo nobody saw coming. Build the timing, poses, sound and
+  camera around it. A carousel gets one too, in its drawings or in the line
+  running through the slides.
+- **Finish the small things:** what the background is doing, the half second
+  before a joke lands, a sound for each thing that moves, the last frame.
+- **Before the user sees a draft, go through it yourself:** once muted, as a
+  stranger scrolling, and once frame by frame. Find the weakest scene or slide,
+  fix it, render again, and repeat until nothing is left that you'd apologise
+  for. A clean render only shows that it runs.
+- **Surprise inside the rules.** The fixed decisions still hold: the brothers'
+  characters, the safe area, the scene lengths and the words the user agreed. If
+  a great idea breaks one, make the agreed version and pitch the idea next to
+  it. Going further means better, never longer, busier or invented.
+- **Hand it over straight:** point out the surprise in one line, and name
+  anything you still aren't sure of.
+
 ## Instagram skills (`ig-*`)
 
 The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for

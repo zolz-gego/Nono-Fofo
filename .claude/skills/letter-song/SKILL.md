@@ -23,6 +23,35 @@ the user's OK:
 Ask one question at a time. Stay on the current git branch; songs and videos
 never go in git, only this skill and shared resources.
 
+## The bar: go above and beyond
+
+The user's standing order for everything made with this skill:
+
+> Go above and beyond. Don't give me your usual default work. Surprise me, and
+> don't stop until you are proud of it.
+
+- **Lyrics:** write several versions and keep the best lines. Aim for a hook a
+  child sings in the car after one listen, a rhyme that makes them laugh, and
+  words whose pictures can do something funny together. If a line would fit any
+  other letter's song, rewrite it.
+- **Audio:** if `align.py` finds missing or muddled words in every take, adjust
+  the style or the ear spellings and make more before sending any. Tell the user
+  what the check shows and what only their ear can judge.
+- **Video:** the ei-iota song is the base for the code, so give the new song its
+  own gags, village corners and camera moves. Every letter character has a
+  personality that shows in how it walks, waits and reacts. Hide one small thing
+  that rewards a second watch.
+- **Before each draft goes out,** check it against the beat: do the pictures
+  land on it, does the chorus feel bigger than the verse, is any shot just
+  waiting? Fix the weakest shot, render again, and repeat until you're proud of
+  the whole song.
+- **Surprise inside the rules.** The fixed decisions still hold: the look, the
+  30–40 s length, the words the user agreed and their OK at each step. If a
+  great idea breaks one, make the agreed version and pitch the idea next to it.
+  Going further means better, never longer, busier or invented.
+- **Hand it over straight:** point out the surprise in one line, and name
+  anything you still aren't sure of.
+
 ## Where things live
 
 | What | Where |

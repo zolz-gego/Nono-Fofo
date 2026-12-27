@@ -21,6 +21,34 @@ Built on the social video engine (`social/remotion`), so read the
 `social-media` skill's **Git**, look, safe-area and release rules too: they
 apply here unless this skill says otherwise.
 
+## The bar: go above and beyond
+
+The user's standing order for everything made with this skill:
+
+> Go above and beyond. Don't give me your usual default work. Surprise me, and
+> don't stop until you are proud of it.
+
+- **Find what is fun about this game** by playing it and reading its code, then
+  build the video around that: the near miss, the referee's face, the brothers'
+  reaction. The setup recap stays the same in every video, so the game part has
+  to feel new each time.
+- **Give every video one surprise:** an opening line that dares the viewer, a
+  wrong move with a really funny reaction, a trick players don't know, a sticker
+  or sound that fits only this game. Show only what the live site really does.
+- **Polish what the viewer feels:** the finger lands exactly on the target, the
+  zoom arrives with the word, sounds hit on the frame, no dead second anywhere.
+  If a recording is dull or misses the good moment, record again.
+- **Before the user sees a draft, watch it as two people:** a 7-year-old who has
+  never opened the game (could they play it now?) and a parent scrolling past
+  (would they stop?). Fix the weakest step, render again, and repeat until
+  you're proud of it.
+- **Surprise inside the rules.** The fixed decisions still hold: the phone
+  format, the voice, the short setup recap and the caption checks. If a great
+  idea breaks one, make the agreed version and pitch the idea next to it. Going
+  further means better, never longer, busier or invented.
+- **Hand it over straight:** point out the surprise in one line, and name
+  anything you still aren't sure of.
+
 ## Instagram skills (`ig-*`)
 
 The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for
