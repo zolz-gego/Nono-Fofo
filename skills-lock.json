@@ -185,6 +185,14 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "kie-models": {
+      "computedHash": "319f63fd6cb76a5c13d58dc521b3679cd7818f7f3fd92adb37772321aa596fb1",
+      "installMode": "copy",
+      "source": "kie.ai",
+      "sourceType": "well-known",
+      "sourceUrl": "https://kie.ai",
+      "wellKnownDigest": "sha256:58c080444e898c54ec0c0830b8f2a674d519020fcc211ae70a500f953d87b3a3"
+    },
     "media-use": {
       "computedHash": "6577d52ec86706ab2b0fbd56ca0489d6d4a76e1459481ac08c60a1fbbd9c988b",
       "skillPath": "skills/media-use/SKILL.md",
