@@ -29,6 +29,23 @@ This skill holds the project's rules. Load each step's skill when you reach it.
 When they disagree, the user's words come first, then this skill, then the step's
 skill. The step skills are third-party: put project changes here, not in them.
 
+## Craft tools: use them without being asked
+
+Read [craft-tools.md](../social-media/references/craft-tools.md) at the start of every job. It covers `impeccable`
+(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
+several parts), and which of their advice to ignore. This skill's fixed decisions win.
+
+| Step | Use |
+|---|---|
+| Plan | `impeccable` `animate.md` for what moves and why, before writing prompts |
+| Reference image and pilot | `impeccable` review of the frames, before paying for more scenes |
+| Edit | `useGsap` for titles, word cards and overlays made in Remotion, and `earshot make` for missing sounds |
+| Each cut of the edit | `earshot` sync check with every cut, title and action as cues |
+| Final check | full `earshot critique`, alongside `quality-gate-skill` |
+
+None of these spend Higgsfield credits. Fix what you can in the edit, and ask before
+paying for a new clip.
+
 ## Use the CLI where they name MCP tools
 
 The step skills call Higgsfield MCP tools. This machine has the `higgsfield` CLI.

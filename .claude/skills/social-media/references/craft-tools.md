@@ -1,0 +1,109 @@
+# Craft tools: impeccable, earshot and GSAP
+
+Shared by `social-media`, `letter-song`, `tutorial-video`, `whiteboard-letter` and
+`higgsfield-video`. Use these tools on every piece without waiting to be asked. Each
+skill's "Craft tools" section says at which step.
+
+**Who wins when they disagree:** the user's words, then the project skill's fixed
+decisions, then these tools. They were written for websites and product films, so
+some of their advice is wrong here. Never undo these because a tool objects: bouncy
+motion, sun rays, glowing rings, cream and AppColors, the app fonts, emoji stickers,
+the agreed words, lengths and order. If a tool makes a good case against a fixed
+decision, tell the user in one line and keep the decision.
+
+## impeccable: how it looks and moves
+
+Load the `impeccable` skill before designing, then read only the guides you need from
+`.claude/skills/impeccable/reference/`:
+
+| Making | Read |
+|---|---|
+| Any picture | `craft-floor.md` ("Verify", then "Refuse" as a list of habits to question) |
+| Cover, thumbnail, carousel slide, end card, word card | `layout.md`, `typeset.md`, `colorize.md` |
+| Motion, camera, transitions | `animate.md`: write its short motion thesis first |
+| A flat draft | `bolder.md` or `delight.md` |
+| A crowded draft | `distill.md` or `quieter.md` |
+| Last pass before the user sees it | `polish.md` |
+
+For videos and pictures, **skip its setup**: no `impeccable context`, `init`, PRODUCT.md,
+DESIGN.md, decision page, `detect` or `critique-storage`. That setup is for websites and
+apps, and here it takes the project for an iOS app. The project skill is the brief.
+
+**Review:** look at real frames (stills or a contact sheet), at full size and at phone
+size. Check what draws the eye first, contrast, spacing, alignment, clipped or crowded
+text, and whether each move has a reason. Fix what you find, render again, and look again.
+
+## earshot: how it sounds and whether it's in sync
+
+You can't hear, so never say how something sounds without a reading from `earshot`.
+
+**Making sounds:** look in the app's and `social/assets/` sounds first. For a missing one,
+`earshot make "a soft splash" -o x.wav`, or `earshot build` when the catalogue lacks it.
+`peak at` in its answer is where the hit is: start the file that much earlier so the hit
+lands on the frame. Register the new sound as the `social-media` skill says, with
+earshot and the request as its source.
+
+**Checking every draft that has sound:**
+
+1. Write the moments that need a sound (cuts, pops, taps, words landing) to a cue file in
+   the scratchpad, using frames of the rendered file, logo intro included:
+   `{"fps": 30, "events": [{"f": 56, "kind": "hit", "id": "word-card"}]}`
+2. Run these side by side in one call (each takes about 5–15 s on a short video):
+
+   ```bash
+   earshot timeline draft.mp4 --cues cues.json --detail low
+   earshot sheet draft.mp4 -o sheet.png --cues cues.json --detail low
+   earshot critique draft.mp4 --fast
+   ```
+
+3. Open `sheet.png`. Fix each cue marked `<- CHECK` that should have a sound, and any sound
+   more than about 100 ms from its picture. A minus offset means the sound is early.
+   Look for gaps nobody planned, sounds piled on the voice, and a cut-off ending.
+4. Fix, render, and run the check again. Before an export, run `critique` once without
+   `--fast`, on the exported file.
+
+**Reading it:**
+- Trust the times, levels and loudness (about −14 LUFS, true peak at or below −1 dBTP).
+  Names like "glockenspiel" are guesses.
+- `critique` compares with product launch films. Ignore its remarks about bass, stereo
+  width, realness and tempo unless they point at a real fault.
+- It can't follow words or lyrics, judge an accent, or say whether music is good. Use
+  Whisper or `align.py` for words, and the user's ear for taste.
+- Never use `earshot llm`: it uploads the audio.
+
+If the command is missing:
+
+```bash
+/usr/local/bin/python3 -m venv ~/.local/share/earshot-venv
+~/.local/share/earshot-venv/bin/python -m pip install "earshot[listen,images] @ git+https://github.com/Leonxlnx/earshot"
+ln -s ~/.local/share/earshot-venv/bin/earshot ~/.local/bin/earshot
+```
+
+The listening models (about 2.2 GB) download on first use.
+
+## GSAP: motion with several parts
+
+Use it when a moment has several parts that depend on each other: staggered letters, a
+drawing that builds itself, a shape morph, a path to follow, or one gag with four beats.
+For a single move, `interpolate` / `spring` is simpler. Read `gsap-timeline` and
+`gsap-core` first, `gsap-plugins` for SplitText, MorphSVG, DrawSVG, MotionPath or
+CustomEase, and `gsap-performance` if a render is slow.
+
+A video is rendered frame by frame, so GSAP must never run on its own clock:
+
+- **Remotion:** `useGsap` in `social/remotion/src/useGsap.ts` moves a paused timeline to
+  the current frame.
+
+  ```tsx
+  const ref = useGsap<HTMLDivElement>((tl) =>
+    tl.from('.tile', {y: 200, opacity: 0, stagger: 0.08, ease: 'back.out(1.6)'}));
+  return <div ref={ref}>…</div>;
+  ```
+
+- **HyperFrames (whiteboard):** GSAP already drives the board. Add motion to the paused
+  timeline registered in `window.__timelines`.
+- No ScrollTrigger, `delayedCall`, autoplay or unseeded random values.
+- **SplitText breaks Arabic**, because the letters join. Split Arabic by words only.
+  Coptic can be split by letter.
+- Don't let GSAP and Remotion's `interpolate` move the same property of one element.
+- Times inside the timeline are the cue times for earshot, so take them from one place.
