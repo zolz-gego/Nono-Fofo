@@ -49,6 +49,23 @@ The user's standing order for everything made with this skill:
 - **Hand it over straight:** point out the surprise in one line, and name
   anything you still aren't sure of.
 
+## Craft tools: use them without being asked
+
+Read [craft-tools.md](../social-media/references/craft-tools.md) at the start of every job. It covers `impeccable`
+(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
+several parts), and which of their advice to ignore. This skill's fixed decisions win.
+
+| Step | Use |
+|---|---|
+| Title card, stickers, end card | `impeccable` layout and type guides, and `useGsap` for entrances with several parts |
+| Zooms, ring and finger | `impeccable` `animate.md`: each move has to lead the eye to the target |
+| Each draft | `impeccable` review on the narrated freezes. `earshot` sync check with every tap, zoom, sticker and the result card as cues |
+| New sound needed | `earshot make`, after checking the existing `tut_` and `mg_` sounds |
+| Export | full `earshot critique` on `video.mp4`, and the `impeccable` guides for the thumbnail |
+
+If the review finds a real design problem in the game itself, tell the user. Don't
+change the app as part of a video.
+
 ## Instagram skills (`ig-*`)
 
 The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for

@@ -54,6 +54,22 @@ The user's standing order for everything made with this skill:
 - **Hand it over straight:** point out the surprise in one line, and name
   anything you still aren't sure of.
 
+## Craft tools: use them without being asked
+
+Read [craft-tools.md](../social-media/references/craft-tools.md) at the start of every job. It covers `impeccable`
+(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
+several parts), and which of their advice to ignore. This skill's fixed decisions win.
+
+| Step | Use |
+|---|---|
+| Laying out panels | `impeccable` layout and type guides, so each board is balanced at every pause |
+| Scenes (`fx`), morphs, drawings | the `gsap-*` skills. GSAP already drives the HyperFrames timeline, so never start a second clock |
+| Each draft | `impeccable` review of every panel. `earshot` sync check with the pans, pops and recap circle as cues (camera and beat times are in the project's `timing.json`) |
+| New sound needed | `earshot make`. Never a pen or marker sound |
+| Release | full `earshot critique` on `video.mp4`, `earshot measure` on `story.mp4`, and the `impeccable` guides for the thumbnail |
+
+The pen has no sound on purpose, so a stroke without a sound isn't a fault.
+
 ## Instagram skills (`ig-*`)
 
 The Instagram agent skill pack is installed in `.claude/skills/ig-*`. Use it for
