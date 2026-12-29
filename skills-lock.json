@@ -1,5 +1,13 @@
 {
   "skills": {
+    "earshot": {
+      "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
+      "computedHash": "4ce67786e15c6018bd50254c159494d6d70c6b051177fc4b4f9aadd5390872d7",
+      "installMode": "copy",
+      "skillPath": "skills/earshot/SKILL.md",
+      "source": "Leonxlnx/earshot",
+      "sourceType": "github"
+    },
     "gemini-api-dev": {
       "computedHash": "38a616b2d5e40a6d32dff294ce043404af08121503bd7a86ba0cf177af68ac5f",
       "skillPath": "skills/gemini-api-dev/SKILL.md",
@@ -179,6 +187,14 @@
       "computedHash": "bf661a366f1a51e6ccee48f1b3addbc2e5b1bf69321d99157619fd4a52c1e0d7",
       "skillPath": "skills/motion-design/SKILL.md",
       "source": "LottieFiles/motion-design-skill",
+      "sourceType": "github"
+    },
+    "real-sound": {
+      "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
+      "computedHash": "0caed483c0c11a7b3dcc7e449d2856a1845a9ea13251f2708ff0e9c4397045fb",
+      "installMode": "copy",
+      "skillPath": "skills/real-sound/SKILL.md",
+      "source": "Leonxlnx/earshot",
       "sourceType": "github"
     },
     "threejs-animation": {
