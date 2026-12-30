@@ -197,6 +197,14 @@
       "source": "LottieFiles/motion-design-skill",
       "sourceType": "github"
     },
+    "motionmaxxing": {
+      "commit": "8c8ec0f2a6f6c9a0da15cd24f7b1298ab298368c",
+      "computedHash": "7b72654564c77dc2c0faee415835589529bc38aa6ae0d9e1100a51fed2c26d3e",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "Tejashmakwana/motionmaxxing",
+      "sourceType": "github"
+    },
     "real-sound": {
       "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
       "computedHash": "0caed483c0c11a7b3dcc7e449d2856a1845a9ea13251f2708ff0e9c4397045fb",
@@ -294,6 +302,22 @@
       "computedHash": "c9d53239206d8d152de16bfa630760f289616c86c43b47e94599be3b19c32d05",
       "skillPath": "skills/threejs-textures/SKILL.md",
       "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "video-explainer": {
+      "commit": "0bf5a6907661d49cd093d2124a5da7a023ea9dec",
+      "computedHash": "b190a158c2773e312ca7cd2145096b4bd25a935f253e2c38f4119a191d70ddb5",
+      "installMode": "copy",
+      "skillPath": "skills/video-explainer/SKILL.md",
+      "source": "petergyang/video-explainer",
+      "sourceType": "github"
+    },
+    "video-short": {
+      "commit": "2185c06f7b8eca62aac83c7426e043d37b8a09e2",
+      "computedHash": "17a7e42db2dc87ce8ae587079f45d4f2c0a05dd9148b68b0914d8830930f29df",
+      "installMode": "copy",
+      "skillPath": "skills/video-short/SKILL.md",
+      "source": "petergyang/video-short",
       "sourceType": "github"
     }
   },
