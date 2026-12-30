@@ -29,6 +29,7 @@ from ElevenLabs (Eleven v3). The workflow lives in the `social-media` skill
 | `tools/synth_social_sfx.py` | Synthesizes the social sound effects into `assets/sfx/` |
 | `tools/make_faces.py` | Makes the mouth shapes and eyelids in `assets/faces/` from each pose's own face (run it again after adding a pose) |
 | `tools/make_glyphs3d.py` | Saves the joined Arabic letter shapes for the 3D words in `remotion/src/components/arabic3d.json` (run it with `tools/.venv/bin/python` from the repo root) |
+| `tools/blender/` | Blender kit for 3D objects: `kit.py` (app colours, light, loops, saving) and one script per object in `props/`. Makes a cut-out picture, a transparent clip or a GLB model. How to use it: "Blender" in the skill's `references/craft-tools.md` |
 | `tools/split_backdrop.py` | Cuts a backdrop into sky and town for scenes with `depth` |
 | `tools/clean_feet.py` | Removes a pale floor disc from a pose, into `assets/images/clean/` |
 | `tools/synth_intro.py` | *(local only)* Logo intro: cuts the logo into blocks and composes its score |

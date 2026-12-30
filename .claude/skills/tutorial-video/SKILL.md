@@ -61,6 +61,7 @@ fixed decisions win.
 |---|---|
 | Title card, stickers, end card | `impeccable` layout and type guides, and `useGsap` for entrances with several parts |
 | A Coptic letter on the title card | `Letter3D` ("3D letter" in `craft-tools.md`) when the game teaches one letter. Never over the gameplay |
+| A 3D object on the title or end card | Blender ("Blender" in `craft-tools.md`): the game's own object. Never over the gameplay, which has to look like the real game |
 | Zooms, ring and finger | `impeccable` `animate.md`: each move has to lead the eye to the target |
 | Each draft | `impeccable` review on the narrated freezes. `earshot` sync check with every tap, zoom, sticker and the result card as cues |
 | New sound needed | `earshot make`, after checking the existing `tut_` and `mg_` sounds |
