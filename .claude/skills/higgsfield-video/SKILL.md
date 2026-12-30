@@ -32,8 +32,10 @@ skill. The step skills are third-party: put project changes here, not in them.
 ## Craft tools: use them without being asked
 
 Read [craft-tools.md](../social-media/references/craft-tools.md) at the start of every job. It covers `impeccable`
-(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
-several parts), and which of their advice to ignore. This skill's fixed decisions win.
+(look and motion), `earshot` (sound and sync), the `gsap-*` skills (motion with several
+parts) and `cinetic-studio` (pace and cuts), and which of their advice to ignore. Its first
+table says when to add `motionmaxxing`, `video-short` or `video-explainer`. This skill's
+fixed decisions win.
 
 | Step | Use |
 |---|---|
@@ -41,6 +43,7 @@ several parts), and which of their advice to ignore. This skill's fixed decision
 | Reference image and pilot | `impeccable` review of the frames, before paying for more scenes |
 | Edit | `useGsap` for titles, word cards and overlays made in Remotion, and `earshot make` for missing sounds |
 | Each cut of the edit | `earshot` sync check with every cut, title and action as cues |
+| Each cut of the edit, joins | `cinetic-studio`: `study.py` on the frames around every join between clips |
 | Final check | full `earshot critique`, alongside `quality-gate-skill` |
 
 None of these spend Higgsfield credits. Fix what you can in the edit, and ask before

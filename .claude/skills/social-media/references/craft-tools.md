@@ -1,4 +1,4 @@
-# Craft tools: impeccable, earshot and GSAP
+# Craft tools: impeccable, earshot, GSAP and cinetic-studio
 
 Shared by `social-media`, `letter-song`, `tutorial-video`, `whiteboard-letter` and
 `higgsfield-video`. Use these tools on every piece without waiting to be asked. Each
@@ -10,6 +10,30 @@ some of their advice is wrong here. Never undo these because a tool objects: bou
 motion, sun rays, glowing rings, cream and AppColors, the app fonts, emoji stickers,
 the agreed words, lengths and order. If a tool makes a good case against a fixed
 decision, tell the user in one line and keep the decision.
+
+## Which video skill to add
+
+Check this table at the start of every video request and load the skill that fits,
+without waiting to be asked. It works alongside the project skill, which still decides
+the look, words, voices, format and export. If nothing fits, carry on without one.
+
+| The request | Load | Use it for |
+|---|---|---|
+| A promo, teaser, launch, app or website ad, logo sting, or a scene led by moving text | `motionmaxxing` | `idea.md` for the idea, then `motion.md`, `transitions.md`, `type.md` and `close.md` for building it |
+| A recording of someone talking to the camera | `video-short` | choosing the best part, cutting retakes, the hook, and when to show the speaker or a visual |
+| A topic explained, when it isn't a single Coptic letter (`whiteboard-letter`) or how to play a game (`tutorial-video`) | `video-explainer` | checking facts, one example followed to the end, and scenes that don't look like slides |
+| Any video, once there's a draft | `cinetic-studio` | pace and cuts (see its section below) |
+
+**No downloads.** The user said not to download what these skills ask for (`yt-dlp`, speech
+and voice models, their own Chrome). Don't run their `setup.sh`, or any script that would
+fetch those. Follow their guides and build with what the project has: Remotion or
+HyperFrames, Whisper for word times, FFmpeg for cuts, `earshot` for sound. If a request
+can't be done that way, say what's missing and ask.
+
+**Ignore in all three:** their fonts, colours, music and voices, widescreen sizes, and any
+ban on bouncy motion, big words or an end card. No ElevenLabs, Gemini or other paid API
+without a yes from the user. `motionmaxxing`'s `look.py` needs an FFmpeg text filter that
+this Mac's FFmpeg doesn't have, so check drafts with `cinetic-studio` and `earshot`.
 
 ## impeccable: how it looks and moves
 
@@ -107,3 +131,42 @@ A video is rendered frame by frame, so GSAP must never run on its own clock:
   Coptic can be split by letter.
 - Don't let GSAP and Remotion's `interpolate` move the same property of one element.
 - Times inside the timeline are the cue times for earshot, so take them from one place.
+
+## cinetic-studio: whether the edit moves well
+
+Use it to plan the strongest moment and to check drafts for weak seconds and rough cuts.
+Read only the part you need from `.claude/skills/cinetic-studio/references/`:
+
+| Making | Read |
+|---|---|
+| A word that turns into a picture, or text that acts | `motion-design.md` ("Put the words inside the action"), `type-and-vfx.md` |
+| A transition | `effects.md` ("Choose a movement"), `launch.md` ("Read a transition") |
+| A screen recording of the website | `directing.md` |
+
+**Ignore its house style here:** 1920x1080 at 60 fps, sans serif only, one calm line of
+text, no big headlines, no colour echoes. Our videos are 9:16, bright and bouncy, in the
+app fonts, with words that pop. Skip its music search and its sound mixer too: music and
+sounds come from our own library and `earshot`. Don't rebuild a Remotion or HyperFrames
+scene in its Python renderer. Take the idea and build it in the tool the video already uses.
+
+**Checking a draft** (`S` is the skill's `scripts` folder, `$OUT` a new folder in the
+scratchpad). Quote the paths, because the project's folder name has spaces:
+
+```bash
+PY=~/.local/share/cinetic-venv/bin/python
+S=.claude/skills/cinetic-studio/scripts
+"$PY" "$S/tempo.py" draft.mp4 --out "$OUT/pace.json"
+"$PY" "$S/study.py" draft.mp4 --every 1 --span 135 160 --out "$OUT/cut"
+```
+
+- `tempo.py` lists the stillest windows. Look at them beside the liveliest one. A pause
+  for a child to read or answer is good, so keep it. The numbers aren't a target.
+- `study.py` makes a sheet of every frame between two frame numbers. Use it on each
+  important cut or morph: look for a jump, a flash or a letter that breaks.
+
+If the environment is missing:
+
+```bash
+/usr/local/bin/python3 -m venv ~/.local/share/cinetic-venv
+~/.local/share/cinetic-venv/bin/python -m pip install numpy scipy skia-python uharfbuzz opencv-python-headless playwright
+```

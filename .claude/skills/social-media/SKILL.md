@@ -48,8 +48,10 @@ The user's standing order for everything made with this skill:
 ## Craft tools: use them without being asked
 
 Read [craft-tools.md](references/craft-tools.md) at the start of every job. It covers `impeccable`
-(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
-several parts), and which of their advice to ignore. This skill's fixed decisions win.
+(look and motion), `earshot` (sound and sync), the `gsap-*` skills (motion with several
+parts) and `cinetic-studio` (pace and cuts), and which of their advice to ignore. Its first
+table says when to add `motionmaxxing`, `video-short` or `video-explainer`. This skill's
+fixed decisions win.
 
 | Step | Use |
 |---|---|
@@ -59,6 +61,7 @@ several parts), and which of their advice to ignore. This skill's fixed decision
 | Each draft | `impeccable` review on stills. Once the voices are in, the `earshot` sync check too |
 | Thumbnail | `impeccable` layout, type and colour guides, then a review at full size and ~150 px |
 | Carousel | the same guides before drawing, then a review of every slide in both sizes. No sound, so no `earshot` |
+| Each draft, cuts and pace | `cinetic-studio`: `tempo.py` on the draft, `study.py` on the main cuts |
 | Export | full `earshot critique` on `video.mp4`, and a last look with `polish.md` |
 
 ## Instagram skills (`ig-*`)

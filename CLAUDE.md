@@ -34,8 +34,10 @@ Use these on your own whenever the work calls for them. Don't wait for the user 
   - `impeccable`: before designing or changing a screen, read `craft-floor.md` and the guide that fits (`layout.md`, `animate.md`, `onboard.md`…) in `.claude/skills/impeccable/reference/`. Before calling it finished, check it against `audit.native.md` on real screenshots: touch targets, contrast, reduced motion, text that grows. Its `detect` command can't read Dart. Skip its PRODUCT.md interview unless the user runs `/impeccable init`.
   - `earshot`: make missing sound effects with `earshot make`, and check new or changed ones with `earshot measure` (level, cut-off ends) before adding them through the app's sound pipeline.
   - GSAP is for the web and can't run in Flutter. Use Flutter or Flame animation there.
+- **Every video request:** check "Which video skill to add" in `craft-tools.md` and load `motionmaxxing` (promos, teasers, moving text), `video-short` (someone talking to the camera) or `video-explainer` (a topic explained) when it fits. Don't download their extra tools.
+- **Video pace and cuts:** `cinetic-studio`, as `craft-tools.md` explains. Its calm, widescreen house style doesn't apply here.
 - **Web pages:** `impeccable` for the design and the `gsap-*` skills for motion.
-- The user's decisions, the game rules and "UI conventions" below win over all three tools. The app is bright and bouncy on purpose.
+- The user's decisions, the game rules and "UI conventions" below win over all these tools. The app is bright and bouncy on purpose.
 
 ## UI conventions
 
