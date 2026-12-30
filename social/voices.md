@@ -109,6 +109,14 @@ Preview text:
 [cheerfully] ماسكاجرو! [laughs] أهلاً بيكم في أسوان! [mischievously] حروف؟!
 ```
 
+## BananaMan (بتاع الموز, the Nubian banana seller)
+
+Guest character (first in video 011). Not a designed voice: use the ElevenLabs
+Voice Library voice **`Mahmoud - Expressive Egyptian`** (id `JO5oj5R7hpYIZUhs6DX2`,
+Egyptian Arabic, middle-aged, warm, good at comedy). Library voices need no voice
+slot, and lines cost the same credits as any other voice. Sly when he asks the
+riddle, big-hearted at the end. Lowering the Othmana voice for him was tried and rejected.
+
 ---
 
 ## Writing lines for v3 (for Claude)

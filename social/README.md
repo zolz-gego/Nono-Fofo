@@ -27,6 +27,10 @@ from ElevenLabs (Eleven v3). The workflow lives in the `social-media` skill
 | `remotion/src/components/CarouselScenes.tsx` | Full-slide pictures for letter carousels (`scene` on a word), the illustrated cover and the line that joins the slides |
 | `whiteboard/` | Whiteboard letter videos (HyperFrames): engine, tools, and the local letter specs / projects / exports; see `whiteboard/README.md` |
 | `tools/synth_social_sfx.py` | Synthesizes the social sound effects into `assets/sfx/` |
+| `tools/make_faces.py` | Makes the mouth shapes and eyelids in `assets/faces/` from each pose's own face (run it again after adding a pose) |
+| `tools/make_glyphs3d.py` | Saves the joined Arabic letter shapes for the 3D words in `remotion/src/components/arabic3d.json` (run it with `tools/.venv/bin/python` from the repo root) |
+| `tools/split_backdrop.py` | Cuts a backdrop into sky and town for scenes with `depth` |
+| `tools/clean_feet.py` | Removes a pale floor disc from a pose, into `assets/images/clean/` |
 | `tools/synth_intro.py` | *(local only)* Logo intro: cuts the logo into blocks and composes its score |
 | `tools/stitch_intro.py` | *(local only)* Stitch intro: logo line-art frames and its score |
 | `tools/spin_intro.py` | *(local only)* Paper-cut spin intro: composes its score |
@@ -78,12 +82,6 @@ npm run render -- 01-fishing            # a tutorial folder works with still / r
 | `mg_keyword_pop` | Pop + ding | Keyword card (automatic, 1st/3rd…) |
 | `mg_keyword_pop_2` | Pop + chime | Keyword card (automatic, 2nd/4th…) |
 | `mg_word_tick` | Tiny tick | Caption word highlight (optional) |
-| `wb_marker` | 8 s loop of felt-tip marker strokes | Whiteboard letter videos: plays only while the pen writes |
-| `tut_tap` | Soft click + bubbly pop | Tutorials: the finger taps a button |
-| `tut_type` | Tiny keyboard tick | Tutorials: each typed letter |
-| `tut_zoom_in` | Short soft rising whoosh | Tutorials: camera zooms in on a narrated step |
-| `tut_zoom_out` | Short soft falling whoosh | Tutorials: camera zooms back out |
-| `tut_highlight` | Tiny glassy shimmer | Tutorials: the highlight ring appears |
 | `mg_boing` | Cartoon boing | Bounce / "pop" entrance (automatic) |
 | `mg_pose_swap` | Quick "fwip" | Pose change (automatic) |
 | `mg_slide_up` / `mg_slide_down` | Slide whistle | Rising / dropping things |
@@ -102,6 +100,13 @@ npm run render -- 01-fishing            # a tutorial folder works with still / r
 | `mg_metal_clang` | Sandy thump + bright metal ring | A foot lands on something metal under the sand (009) |
 | `mg_hooves` | Clip-clop hoof beats | A horse trots in (009) |
 | `mg_gulp` | Three glugs + splash | Gulping a glass of water (009) |
+| `mg_ball_kick` | Leathery thump with a slap | A football being kicked (011) |
+| `mg_ball_hit` | Hollow rubbery 'tonk' + two small bounces | A football bonking someone (011) |
+| `mg_letter_slip` | Five rising bubbly plinks | Small letters slipping out of a word (011) |
+| `mg_night_falls` | Low swell, falling shimmer, lamps coming on one by one | Day turning into night (011) |
+| `mg_firework` | Climbing whistle, soft boom at 0.55 s, crackle | Each `firework` prop (start both together) |
+| `mg_sail` | Heavy cloth whoosh with two flaps | The `sail` transition (011) |
+| `mg_party_drums` | Frame drum, claps and jingles, 90 BPM, 16 s, starts on the beat | Street party over `place_nile`, which has the same tempo (011) |
 | `wb_marker` | 8 s loop of felt-tip marker strokes | Whiteboard letter videos: plays only while the pen writes |
 | `tut_tap` | Soft click + bubbly pop | Tutorials: the finger taps a button |
 | `tut_type` | Tiny keyboard tick | Tutorials: each typed letter |
@@ -132,10 +137,11 @@ too; see `app/assets/audio/manifest.json`.
 | `ramses` | `idle`, `look`, `talk`, `demand`, `smile` (`ramses-<pose>.png`, cut-out) | Giant living statue of Ramses II (video 004), voice `Ramses` in `voices.md` |
 | `sphinx` | `idle`, `grumpy`, `proud`, `talk`, `shock`, `nervous`, `shy`, `smile` (`sphinx-<pose>.png`, cut-out) | The Great Sphinx come to life, old, grumpy and protective (video 008), voice `Sphinx` in `voices.md` |
 | `horse` | `idle`, `talk`, `bossy`, `shout`, `smirk`, `impressed`, `smile` (`horse-<pose>.png`, cut-out) | A proud, bossy Giza horse guarding Khufu's treasures (video 009), voice `Horse` in `voices.md` |
-| `othmana` | `idle`, `wave`, `talk`, `sneaky`, `nervous`, `run`, `shout`, `smile` (`othmana-<pose>.png`, cut-out) | عثمانة, a cheeky Nubian boy from Aswan who pockets the letter Ⲟ (video 010), voice `Othmana` in `voices.md` |
+| `othmana` | `idle`, `wave`, `talk`, `sneaky`, `secret`, `nervous`, `run`, `shout`, `smile` (`othmana-<pose>.png`, cut-out) | عثمانة, a cheeky Nubian boy from Aswan who pockets the letter Ⲟ (video 010), voice `Othmana` in `voices.md` |
+| `banana` | `idle`, `shout`, `quiz`, `smile` (`banana-man-<pose>.png`, cut-out) | The banana seller of the Nubian street, quiz master of the letter Ⲱ (video 011), voice `BananaMan` in `voices.md` |
 
-| `nono` (extra poses) | `chef` (`nono-chef.png`, falls back to `hint`), `sand` (`nono-sand.png`, falls back to `sit`), `shy` (`nono-shy.png`, falls back to `wrong`), `stomp` (`nono-stomp.png`, falls back to `wrong`), `ring` (`nono-ring.png`, falls back to `hint`), `fall` (`nono-fall.png`, falls back to `sit`) | Extra Nono poses for the social videos only; the app's own poses stay in the app |
-| `fofo` (extra poses) | `angry` (`fofo-angry.png`, falls back to `wrong`), `whisper` (`fofo-whisper.png`, falls back to `hint`), `think` (`fofo-think.png`, falls back to `hint`), `shy` (`fofo-shy.png`, falls back to `wave`), `fall` (`fofo-fall.png`, falls back to `sit`) | Extra Fofo poses for the social videos only (008, 009, 010) |
+| `nono` (extra poses) | `chef` (`nono-chef.png`, falls back to `hint`), `sand` (`nono-sand.png`, falls back to `sit`), `shy` (`nono-shy.png`, falls back to `wrong`), `stomp` (`nono-stomp.png`, falls back to `wrong`), `ring` (`nono-ring.png`, falls back to `hint`), `fall` (`nono-fall.png`, falls back to `sit`), `banana` (`nono-banana.png`, falls back to `encourage`), `lookup`, `lift` (both arms up, holding something overhead), `dance` (`nono-<pose>.png`) | Extra Nono poses for the social videos only; the app's own poses stay in the app |
+| `fofo` (extra poses) | `angry` (`fofo-angry.png`, falls back to `wrong`), `whisper` (`fofo-whisper.png`, falls back to `hint`), `hush` (`fofo-hush.png`, a kind whisper), `think` (`fofo-think.png`, falls back to `hint`), `shy` (`fofo-shy.png`, falls back to `wave`), `fall` (`fofo-fall.png`, falls back to `sit`), `lookup`, `lift`, `dance`, `kick` (`fofo-<pose>.png`) | Extra Fofo poses for the social videos only (008 to 011) |
 
 An entry for an app character adds poses next to the app's; `fallback` names the pose drawn until the PNG exists.
 Use them like the brothers (`"who": "ramses"` in `characters`, `"speaker": "ramses"`
@@ -155,6 +161,15 @@ on a line). A pose without its PNG yet is drawn as a sandstone placeholder.
 | `khufu-pyramid` | The Great Pyramid of Khufu close up with its dark doorway, portrait | `backdrop` of the pyramid scenes (009) |
 | `grandpa-water` | Grandpa's hand holding a glass of water (cut-out) | `image` prop at the book (009) |
 | `aswan-nile` | Aswan on the Nile: Philae temple on its island, white feluccas, colourful Nubian domed houses, palms, open ground in front, portrait | `backdrop` of the Aswan scenes (010; the drawn waves stand in until the PNG exists) |
+| `nubia-street` | A street of painted Nubian houses, the Nile far away, open sky, empty sand in front, portrait | `backdrop` of the Nubia scenes (011), with `ambient: "sky"` |
+| `banana-cart` | Turquoise street cart piled with bananas (cut-out, handles on the right) | `image` prop in the Nubia scenes (011) |
+| `nubia-street-sunset`, `nubia-street-night` | The same street at sunset and on a moonlit night, lined up pixel for pixel with `nubia-street` | `tod` steps of the Nubia scenes (011) |
+| `nubia-street*-sky`, `nubia-street*-town` | The three streets cut into sky and town, so they move apart when the camera moves. Made by `tools/split_backdrop.py` | scenes with `depth` (011) |
+| `fore-pots`, `fore-palm` | Clay pots with bougainvillea, and a palm branch (Gemini) | the `fore` prop (011) |
+| `clean/<who>-<pose>` | Copies of poses without the pale floor disc they came with. Made by `tools/clean_feet.py`, used by the videos on their own; the app's files stay as they are | all videos |
+| `../faces/` | Mouth shapes and eyelids for each pose, so characters talk with the voice and blink. Made by `tools/make_faces.py` | scenes with `alive: true` (011) |
+| `football` | A cartoon football (cut-out) | The `ball` prop and the end card's `ball` |
+| `nubian-grandma`, `nubian-girl`, `nubian-clapper`, `nubian-drummer` | Four Nubian villagers celebrating (cut-outs) | `image` props that walk in and dance (011) |
 
 ### Icons (keyword cards)
 
@@ -194,7 +209,19 @@ from the voice start, like keywords; format in `remotion/src/types.ts`):
 | `letter` | A big gold Coptic letter: floats down, turns into a pyramid and back (`pyramidAt` / `letterAt`), grows into the letter card (name ribbon + capital and small tiles, `cardAt`), "says" its sound with a sound chip such as "ا = a" (`pulseAt`, `sound`, `soundEn`), flies away (`outAt`) |
 | `slots` | Letter counter: a row of empty slots with found letters in gold; can stretch to more slots (`to`, `stretchAt`) with a "فاضل ٩ / 9 left" label |
 | `speed` | Speed lines (running) |
-| `ball` | Football bounces in from the right and keeps hopping |
+| `ball` | Football bounces in from the right and keeps hopping; `path` makes it fly from point to point instead (e.g. onto a head and away), each point can set `size` (near or far), `hop` and `spin`; `hitAt` squashes it. It stops turning when it stops moving |
+| `omegas` | Small gold letters slip out of a long "ooo", rise and fade, or fly on `to` a point by `toAt` (`components/FestivalProps.tsx`) |
+| `impact` | Comic burst with a `word` (طاخ!) |
+| `firework` | A rocket that bursts into the letter `k`, or into a round flower without it |
+| `festoon` | Street party ropes with paper flags and twinkling bulbs; `letter` hangs a gold letter from the rope, `wobbleAt` shakes it, `dropAt` lets it go (follow with `drop`); `minis` hangs small letters between the flags, `shineAt` lights up the big one, `beats` makes it pulse (`components/PartyProps.tsx`) |
+| `solid: true` | (option of `oo`, `skywords`, `festoon`, `drop` and `letter`) Draws the letters and words in real 3D: solid gold Coptic letters, joined Arabic words that stretch. `drop` can also open its eyes (`eyesAt`), and `festoon` can be pulled up out of the sky (`liftAt`). In `remotion/src/components/Solid.tsx`, three.js, no Blender |
+| `fireworks3d` | A whole show in one 3D sky: `bursts` of rockets that open into balls of sparks, or into a thick letter (`k`) that swings round to face us; `z` below 0 is further away. Goes with `mg_firework` in `sfx` |
+| `lanterns` | (screen) Three paper lanterns that catch the letter's sound: a hook card at the start, then a small row at the top right. `catches` flies a «و» into each, `nudges` shakes them, `away` lifts the row while a card needs the space |
+| `skywords` | (screen) The letter flies up and stays in the middle while the other letters of each word change around it, with the Arabic word stretching on the vowel; ends with all the words in rows |
+| `fore` | A blurred thing very close to the camera (`fore-pots`, `fore-palm`), it slides faster than the street when the camera moves |
+| `oo` | A word whose long "ooo" grows while it's said (`pre` + ووووو + `post`), the و in coral; `drift` floats it past, `turnAt` flips every و into a gold ⲱ |
+| `dim` | Darkens the scene so a card stands out without cutting away; `layer: "screen"` also covers the characters |
+| `quiz` | Quiz-show lights: the street dims, two beams settle on `x`, question marks float up |
 | `rain` | Gold Coptic letters rain down and bounce off the brothers' heads |
 | `shake` | Screen shake (crash) |
 | `arrow` | Bouncing "this way" arrow |
@@ -213,13 +240,18 @@ from the voice start, like keywords; format in `remotion/src/types.ts`):
 | `title` | Big outlined Arabic + English title that stays put on screen: `slam`, `pop` or `stamp` |
 | `alarm` | Spinning siren light + pulsing coral edges |
 | `box` | Golden "?" treasure box: drops in, rattles (`shakes`), lid peeks or opens wide (`opens`) with light pouring out and slams shut, padlock at `lockAt` |
-| `image` | A social image (from `images` in the manifest) springing in, optional glow; dashed placeholder until the PNG exists |
+| `image` | A social image (from `images` in the manifest) springing in, optional glow; `path` + `walk` walks it in, `danceAt` + `beat` makes it dance in time; dashed placeholder until the PNG exists |
 | `bubble` | Comic speech bubble (Arabic + English, `tail` towards the speaker); `wrongAt` stamps a red X over it |
 
 `book` also takes `letter` (the Avva key that flies in), `found` (a letter already on the page) and `only` (show just those letters).
 Keyword cards can show the word spelled in Coptic: `coptic` (Avva keys) on the keyword. `side` (`left` / `center` / `right`) moves a card off a face. For teaching words, `big` makes a wide card with the Coptic word as the largest
 text, `mark` (an Avva key, e.g. `e`) shows that letter bigger and in coral, and `top`
 stacks cards. A scene with `"captions": false` hides the subtitle box (the words are on the cards).
+
+**One long shot:** instead of `line`, a scene can have `lines: [{at, line}]` and a
+`length` (seconds). Everything then counts from the scene start, keywords leave at
+`outAt`, and a character's move with `walk: true` takes little steps, so people can
+walk in from outside the picture (011 is built this way, see its `build_video_json.py`).
 
 Characters can also take `size`, `x`, `delay` (late entrance), `moves`
 (slide sideways, or down with `toY`: run across, run off, come back, with `flip`) and `jumps`
@@ -233,7 +265,10 @@ Scenes can also take:
   keyword cards stay put. Use it to pan to a brother, follow a run, or punch in.
 - `backdrop`: an image id from the catalog drawn behind the scene; it moves exactly with the camera (the characters stand on its floor).
 - `transition`: `wipe` (circle, default), `whip` (fast blurred camera whip)
-  or `cut` (same shot continues, no wipe or sound).
+  `cut` (same shot continues, no wipe or sound), `pushUp`, or `sail` (a felucca sail sweeps across).
+- `tod`: the time of day changes inside the scene. Each step names a `backdrop`, how long it takes (`dur`)
+  and a `look` (`day` / `sunset` / `night`) that tints the characters; `from: [x, y]` spreads it as a glowing circle from there.
+- `dof`: the backdrop goes a little soft when the camera is close.
 - `patternAt`: the themed background appears on a word (e.g. the pitch on "الكورة");
   `before` (`{pattern, icons}`) is what shows until then, so the scene is never plain.
 
@@ -241,7 +276,7 @@ A long line can show as several subtitles: `chunks` on the line (`from` = index 
 chunk's first Arabic word, `en` = its English).
 
 The end card can have a voice: `endCard.voice` is a file id in the video's `voice/`
-folder (e.g. both brothers saying the sign-off); the card stretches to fit it.
+folder (e.g. both brothers saying the sign-off); the card stretches to fit it. `endCard.ball` bounces the football in between the brothers.
 
 ## Logo intro
 

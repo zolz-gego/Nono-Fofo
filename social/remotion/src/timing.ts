@@ -12,6 +12,15 @@ export async function computeTiming(spec: VideoSpec): Promise<Timing> {
   let from = 0;
   const scenes: Timing['scenes'] = [];
   for (const scene of spec.scenes) {
+    if (scene.lines) {
+      const voices = [];
+      for (const {at, line} of scene.lines) voices.push({from: f(at), frames: f(line.voice ? await getAudioDurationInSeconds(staticFile(line.voice)) : line.estimate)});
+      const last = voices[voices.length - 1];
+      const duration = Math.max(f(scene.length ?? 0), last.from + last.frames);
+      scenes.push({from, duration, voiceFrom: 0, voiceFrames: 0, voices});
+      from += duration;
+      continue;
+    }
     const line = scene.line;
     const voiceSec = line ? (line.voice ? await getAudioDurationInSeconds(staticFile(line.voice)) : line.estimate) : 0;
     const keywordEnd = Math.max(0, ...(scene.keywords ?? []).map((k) => k.at + 0.9));

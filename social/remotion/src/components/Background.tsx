@@ -8,21 +8,34 @@ import {Museum, Scenery, SCENERY} from './Scenery';
 const LETTERS = 'abjdezqiklmnxoprctvfyw'.split('');
 
 // camX: camera offset (px) for parallax; from: frame the themed pattern appears.
-export const Background: React.FC<{bg: string; bg2?: string; pattern?: string; seed: string; icons?: string[]; camX?: number; from?: number; before?: {pattern: string; icons?: string[]}; backdrop?: string}> = ({bg, bg2, pattern = 'rays', seed, icons, camX = 0, from = 0, before, backdrop}) => {
+export const Background: React.FC<{bg: string; bg2?: string; pattern?: string; seed: string; icons?: string[]; camX?: number; from?: number; before?: {pattern: string; icons?: string[]}; backdrop?: string; layers?: {id: string; o: number; clip?: string; r?: number; from?: [number, number]}[]; clear?: boolean}> = ({bg, bg2, pattern = 'rays', seed, icons, camX = 0, from = 0, before, backdrop, layers, clear}) => {
   const frame = useCurrentFrame();
   // An illustrated backdrop (social image) replaces the pattern; it pans with the
   // camera. Until the image exists, the scene's themed pattern (or a drawn museum hall) stands in.
   if (backdrop) {
     return (
-      <AbsoluteFill style={{background: color(bg)}}>
-        {images[backdrop] ? (
-          [-1, 0, 1].map((n) => (
-            <Img key={n} src={staticFile(images[backdrop])} style={{position: 'absolute', left: -220 - camX * 0.3 + n * (W + 440), top: -180, width: W + 440, height: H + 360, objectFit: 'cover', transform: n ? 'scaleX(-1)' : undefined}} />
+      <AbsoluteFill style={{background: clear ? undefined : color(bg)}}>
+        {clear && (layers ?? []).some((l) => l.o >= 1 && !l.clip) ? null : images[backdrop] ? (
+          [-1, 1, 0].map((n) => (
+            <Img key={n} src={staticFile(images[backdrop])} style={{position: 'absolute', left: -220 - camX * 0.3 + n * (W + 440 - 2), top: -180, width: W + 440, height: H + 360, objectFit: 'cover', transform: n ? 'scaleX(-1)' : undefined}} />
           ))
         ) : SCENERY.has(pattern) && pattern !== 'icons' ? (
           <Scenery pattern={pattern} base={color(bg)} seed={seed} camX={camX} />
         ) : (
           <Museum camX={camX} />
+        )}
+        {(layers ?? []).map((l, i) =>
+          images[l.id] && !(layers!.slice(i + 1).some((m) => m.o >= 1 && !m.clip)) ? (
+            <React.Fragment key={l.id}>
+              <AbsoluteFill style={{opacity: l.o, clipPath: l.clip}}>
+                {[-1, 1, 0].map((n) => (
+                  <Img key={n} src={staticFile(images[l.id])} style={{position: 'absolute', left: -220 + n * (W + 440 - 2), top: -180, width: W + 440, height: H + 360, objectFit: 'cover', transform: n ? 'scaleX(-1)' : undefined}} />
+                ))}
+              </AbsoluteFill>
+              {/* the glowing edge of a spreading circle */}
+              {l.r !== undefined && <div style={{position: 'absolute', left: l.from![0] - l.r, top: l.from![1] - l.r, width: l.r * 2, height: l.r * 2, borderRadius: '50%', boxShadow: `0 0 90px 34px ${color('foundGlow')}, inset 0 0 60px 20px ${color('sunYellow')}`, opacity: 0.85}} />}
+            </React.Fragment>
+          ) : null,
         )}
       </AbsoluteFill>
     );
