@@ -58,6 +58,7 @@ fixed decisions win.
 | Planning scenes | `impeccable` `animate.md`: a short motion thesis for the main moment |
 | Building motion | `useGsap` for moments with several parts |
 | Letter video: the taught letter arrives | the `letter3d` prop, once per video ("3D letter" in `craft-tools.md`) |
+| A detailed 3D object, cloth, water, or things breaking | Blender ("Blender" in `craft-tools.md`). Decide while planning the scene |
 | New sound needed | `earshot make`, after checking the existing sounds |
 | Each draft | `impeccable` review on stills. Once the voices are in, the `earshot` sync check too |
 | Thumbnail | `impeccable` layout, type and colour guides, then a review at full size and ~150 px |
@@ -429,6 +430,10 @@ Whenever a new resource is created or added for the social videos, put it in
   transparency for cut-outs) as `social/assets/images/<kebab-name>.png`, add an
   `images` entry to the manifest (`file`, `desc`, `width`, `height`, `source`),
   and a README row. Use it in Remotion with `staticFile('social/images/<file>')`.
+- **3D object from Blender:** its script goes in `social/tools/blender/props/`. A still
+  goes in `images/` like any picture, a transparent clip in `social/assets/clips/` and a GLB
+  in `social/assets/models/`. Add each to the manifest (`images`, `clips` or `models`) and
+  the README, with the script as its source.
 - **Icon for keyword cards:** Font Awesome only; add it to
   `social/remotion/src/icons.ts` and to the README icon list.
 - **Voice / character / music / app SFX / colors / fonts:** these belong to the

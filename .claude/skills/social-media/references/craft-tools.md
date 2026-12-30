@@ -1,4 +1,4 @@
-# Craft tools: impeccable, earshot, GSAP and cinetic-studio
+# Craft tools: Blender, impeccable, earshot, GSAP and cinetic-studio
 
 Shared by `social-media`, `letter-song`, `tutorial-video`, `whiteboard-letter` and
 `higgsfield-video`. Use these tools on every piece without waiting to be asked. Each
@@ -65,6 +65,53 @@ In `video.json` it's a prop, timed like the others (seconds from the voice start
   with `volume` (about 0.5). For the sync check, the cues are the landing, the burst, the
   rebuild and the eyes.
 - In a scene made in code, use `<Letter3D kind="letter3d" k="2" at={0} t={frame / FPS} fps={FPS} />`.
+
+## Blender: 3D objects and places
+
+Blender 5.3 is on this Mac (`/Applications/Blender.app`, not on the PATH). It's free and
+runs from the command line without opening a window. Use it without being asked when a
+scene needs something the lighter tools can't do well:
+
+| Need | Use |
+|---|---|
+| A Coptic letter, or a gold 3D word | `letter3d` or `solid: true` (Remotion). Not Blender |
+| Simple shapes, sparks, blocks, confetti | Three.js in Remotion |
+| An object with real detail or an unusual angle (boat, chest, lantern, Grandpa's book) | Blender |
+| Cloth, water, smoke, things breaking or piling up | Blender, then a clip |
+| A painted place, or a new pose of the brothers | Gemini pictures, as before |
+
+**Nono, Fofo and the guests stay 2D drawings.** Don't model them in 3D unless George asks.
+Keep a 3D object off a scene where it looks out of place beside the drawn ones.
+
+**How:** write `social/tools/blender/props/<name>.py` with the helpers in
+`social/tools/blender/kit.py` (AppColors, soft toy edges, our light, clean loops). Copy
+`props/felucca.py` as the start. Run it from the repo root, into the scratchpad first:
+
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+P=social/tools/blender/props/felucca.py
+"$B" -b --factory-startup --python-exit-code 1 -P "$P" -- still "$OUT/felucca.png"
+"$B" -b --factory-startup --python-exit-code 1 -P "$P" -- model "$OUT/felucca.glb"
+"$B" -b --factory-startup --python-exit-code 1 -P "$P" -- clip "$OUT/felucca.webm"
+```
+
+| Output | Time (felucca) | Put it in | Show it with |
+|---|---|---|---|
+| `still`: PNG cut-out | 10 s | `social/assets/images/`, registered as usual | the `image` prop, a cover's `cast` image, a carousel slide |
+| `model`: GLB, when the camera or the object turns | 3 s | `social/assets/models/` | `GLTFLoader` and `<primitive>` in a `ThreeCanvas` |
+| `clip`: transparent WebM, when it moves by itself | 50 s for 4 s of video | `social/assets/clips/` | `<Video loop muted src={staticFile('social/clips/<name>.webm')} />` from `@remotion/media` |
+
+- **Look at a still first**, over the scene's background, before rendering a clip. Render the
+  clip in the background if it's longer than a few seconds.
+- Only finished assets go in `social/assets/`, with a manifest entry and a README row whose
+  source is the script. The script goes in git, so the object can be made again.
+- Leave room in `stage(width, height)` for the whole movement, or it gets cut at the edge.
+- In Three.js, use `delayRender` until the GLB has loaded, `flat` on the canvas so the colours
+  stay right, and `useCurrentFrame()` for movement. `letter3d` shows how.
+- Simulations: set a fixed seed and bake before rendering, so every render is the same.
+- A Blender still can also be a free reference picture for an AI image or video, to fix the
+  angle or the shape of an object.
+- **No add-ons, downloaded models or online asset libraries** without a yes from George.
 
 ## impeccable: how it looks and moves
 
