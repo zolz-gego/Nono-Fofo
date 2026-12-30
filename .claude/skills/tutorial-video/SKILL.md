@@ -52,8 +52,9 @@ The user's standing order for everything made with this skill:
 ## Craft tools: use them without being asked
 
 Read [craft-tools.md](../social-media/references/craft-tools.md) at the start of every job. It covers `impeccable`
-(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
-several parts), and which of their advice to ignore. This skill's fixed decisions win.
+(look and motion), `earshot` (sound and sync), the `gsap-*` skills (motion with several
+parts) and `cinetic-studio` (pace and cuts), and which of their advice to ignore. This
+skill's fixed decisions win.
 
 | Step | Use |
 |---|---|
@@ -61,6 +62,7 @@ several parts), and which of their advice to ignore. This skill's fixed decision
 | Zooms, ring and finger | `impeccable` `animate.md`: each move has to lead the eye to the target |
 | Each draft | `impeccable` review on the narrated freezes. `earshot` sync check with every tap, zoom, sticker and the result card as cues |
 | New sound needed | `earshot make`, after checking the existing `tut_` and `mg_` sounds |
+| Each draft, cuts and pace | `cinetic-studio`: `directing.md` for the order of steps, `tempo.py` for dull stretches. Keep the freezes people need to read |
 | Export | full `earshot critique` on `video.mp4`, and the `impeccable` guides for the thumbnail |
 
 If the review finds a real design problem in the game itself, tell the user. Don't

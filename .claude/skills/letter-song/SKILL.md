@@ -55,8 +55,9 @@ The user's standing order for everything made with this skill:
 ## Craft tools: use them without being asked
 
 Read [craft-tools.md](../social-media/references/craft-tools.md) at the start of every job. It covers `impeccable`
-(look and motion), `earshot` (sound and sync) and the `gsap-*` skills (motion with
-several parts), and which of their advice to ignore. This skill's fixed decisions win.
+(look and motion), `earshot` (sound and sync), the `gsap-*` skills (motion with several
+parts) and `cinetic-studio` (pace and cuts), and which of their advice to ignore. This
+skill's fixed decisions win.
 
 | Step | Use |
 |---|---|
@@ -64,6 +65,7 @@ several parts), and which of their advice to ignore. This skill's fixed decision
 | Final audio (3) | `earshot measure`: about −14 LUFS, and nothing cut at the end |
 | Video (4) | `impeccable` `animate.md` for the characters and camera, `useGsap` for moves with several parts. Put them on the beats from `earshot timeline` and the word times in `timing.ts` |
 | Each draft | `impeccable` review of the contact sheet, and the `earshot` sync check with each word card, shout and scene change as a cue |
+| Each draft, cuts and pace | `cinetic-studio`: `tempo.py` on the draft, `study.py` on scene changes and letter morphs |
 | Export (5) | full `earshot critique` on `video.mp4`, and the `impeccable` guides for the thumbnail |
 
 `earshot` can't judge the singing, the accent or the lyrics: ask the user.
