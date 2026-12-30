@@ -57,6 +57,7 @@ fixed decisions win.
 |---|---|
 | Planning scenes | `impeccable` `animate.md`: a short motion thesis for the main moment |
 | Building motion | `useGsap` for moments with several parts |
+| Letter video: the taught letter arrives | the `letter3d` prop, once per video ("3D letter" in `craft-tools.md`) |
 | New sound needed | `earshot make`, after checking the existing sounds |
 | Each draft | `impeccable` review on stills. Once the voices are in, the `earshot` sync check too |
 | Thumbnail | `impeccable` layout, type and colour guides, then a review at full size and ~150 px |

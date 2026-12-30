@@ -90,6 +90,10 @@ export type PropSpec =
   // two Iotas (`iota`, Avva key) slide together, a line joins them into `k` at joinAt; at soundAt a small `sound` grows into a big one
   | {kind: 'twoIotas'; at: number; joinAt: number; soundAt: number; outAt?: number; k?: string; iota?: string; sound?: string; y?: number}
   | {kind: 'confetti'; at: number; count?: number}
+  // a real 3D Coptic letter (components/Letter3D.tsx, sounds included): drops in at `at`, turns once at turnAt (default 1.5 s later),
+  // bursts into blocks at burstAt and is whole again 1.9 s later (leave out = no burst), opens its eyes at eyesAt (default: right after).
+  // x, y = its feet; front / side = AppColors names; eyes: [x, y, radius] in parts of the letter's box, false = none; volume = all its sounds
+  | {kind: 'letter3d'; k: string; at: number; turnAt?: number; burstAt?: number; eyesAt?: number; outAt?: number; x?: number; y?: number; size?: number; front?: string; side?: string; eyes?: [number, number, number] | false; volume?: number; layer?: 'back' | 'front'}
   // kids-magazine speech bubble fixed on screen (white, bold outline) with a long tail down to the speaker's mouth `tailTo` (screen px); use it instead of the subtitle box (captions: false)
   | {kind: 'speech'; ar: string; en?: string; at: number; outAt?: number; x?: number; y?: number; width?: number; height?: number; size?: number; tailTo: [number, number]; tailX?: number} // size: Arabic font px (text wraps inside width) // tailX: where the tail leaves the bubble (default: above tailTo)
   // sand grains spraying up from (x, y) while someone digs; dir = which way they fly; burst = one big puff (sand in the eyes)

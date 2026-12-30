@@ -42,6 +42,7 @@ fixed decisions win.
 | Plan | `impeccable` `animate.md` for what moves and why, before writing prompts |
 | Reference image and pilot | `impeccable` review of the frames, before paying for more scenes |
 | Edit | `useGsap` for titles, word cards and overlays made in Remotion, and `earshot make` for missing sounds |
+| The taught letter arrives | the `letter3d` prop in the Remotion edit ("3D letter" in `craft-tools.md`), never drawn by the video model |
 | Each cut of the edit | `earshot` sync check with every cut, title and action as cues |
 | Each cut of the edit, joins | `cinetic-studio`: `study.py` on the frames around every join between clips |
 | Final check | full `earshot critique`, alongside `quality-gate-skill` |

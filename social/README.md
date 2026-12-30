@@ -204,6 +204,7 @@ from the voice start, like keywords; format in `remotion/src/types.ts`):
 | `pant` | Breath puffs + sweat drops (out of breath) |
 | `compare` | A Coptic letter tile ≈ a Latin letter tile (Ⲉ ≈ E); stays put on screen while the camera moves, `outAt` hides it |
 | `confetti` | Confetti burst |
+| `letter3d` | A real 3D Coptic letter (`k`) with its own sounds: drops in, turns, can burst into blocks at `burstAt` and rebuild itself, then opens its eyes (`components/Letter3D.tsx`). How to use it: "3D letter" in the skill's `references/craft-tools.md` |
 | `sand` | Sand grains spraying up while someone digs (`until`, `dir`); `burst` = one big puff (sand in the eyes) |
 | `sandpile` | A sand pyramid on the ground that grows a step at each `grow` time; `peekAt` shows the top of a gold letter sticking out of the peak, `glowAt` makes it shine, `outAt` pops it out |
 | `speech` | Kids-magazine speech bubble fixed on screen (white, bold outline) with a long tail to the speaker's mouth (`tailTo`); use with `captions: false` instead of the subtitle box |

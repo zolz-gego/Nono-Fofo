@@ -5,6 +5,7 @@ import {characters, images} from '../generated/data';
 import {ICONS} from '../icons';
 import {color, FONT_AR, FONT_COPTIC, FONT_EN} from '../theme';
 import type {PropSpec} from '../types';
+import {Letter3D} from './Letter3D';
 import {Alarm, Box, Bubble, Picture, Screen, Title} from './TeaserProps';
 
 // Motion-graphics props for story scenes. Every time is in seconds from the
@@ -1397,7 +1398,7 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
             ? false
             : SCREEN.has(p.kind)
               ? layer === 'screen'
-              : layer !== 'screen' && (p.kind === 'statues' ? p.layer !== 'front' : p.kind === 'image' ? p.layer === 'back' : BACK.has(p.kind)) === (layer === 'back'),
+              : layer !== 'screen' && (p.kind === 'statues' ? p.layer !== 'front' : p.kind === 'image' || p.kind === 'letter3d' ? p.layer === 'back' : BACK.has(p.kind)) === (layer === 'back'),
         )
         .map((p, i) => {
           const q = {...p, t, fps} as never;
@@ -1432,6 +1433,8 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
               return <TwoIotas key={i} {...(q as P<'twoIotas'>)} />;
             case 'banner':
               return <Banner key={i} {...(q as P<'banner'>)} />;
+            case 'letter3d':
+              return <Letter3D key={i} {...(q as P<'letter3d'>)} />;
             case 'confetti':
               return <Confetti key={i} {...(q as P<'confetti'>)} />;
             case 'sand':
