@@ -1,5 +1,13 @@
 {
   "skills": {
+    "cinetic-studio": {
+      "commit": "07e41b240ad41e3831732b2257e491882b6c4ef3",
+      "computedHash": "a60915449493b77f1734779118ba0d08c50ff5d6d86ce4778e837c42015c67cb",
+      "installMode": "copy",
+      "skillPath": "skills/cinetic-studio/SKILL.md",
+      "source": "Leonxlnx/cinetic",
+      "sourceType": "github"
+    },
     "earshot": {
       "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
       "computedHash": "4ce67786e15c6018bd50254c159494d6d70c6b051177fc4b4f9aadd5390872d7",
