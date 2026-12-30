@@ -65,6 +65,7 @@ fixed decisions win.
 | Takes (2) | `earshot measure` and `timeline` on each take for loudness, gaps, a cut-off ending and the beat. `align.py` still checks the words |
 | Final audio (3) | `earshot measure`: about −14 LUFS, and nothing cut at the end |
 | Video (4) | `impeccable` `animate.md` for the characters and camera, `useGsap` for moves with several parts. Put them on the beats from `earshot timeline` and the word times in `timing.ts` |
+| A letter's first entrance (4) | `Letter3D` ("3D letter" in `craft-tools.md`), landing on a beat, with `volume` low or 0 under the song. It then becomes the song's usual character |
 | Each draft | `impeccable` review of the contact sheet, and the `earshot` sync check with each word card, shout and scene change as a cue |
 | Each draft, cuts and pace | `cinetic-studio`: `tempo.py` on the draft, `study.py` on scene changes and letter morphs |
 | Export (5) | full `earshot critique` on `video.mp4`, and the `impeccable` guides for the thumbnail |

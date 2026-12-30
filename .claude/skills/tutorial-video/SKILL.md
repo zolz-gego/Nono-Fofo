@@ -60,6 +60,7 @@ fixed decisions win.
 | Step | Use |
 |---|---|
 | Title card, stickers, end card | `impeccable` layout and type guides, and `useGsap` for entrances with several parts |
+| A Coptic letter on the title card | `Letter3D` ("3D letter" in `craft-tools.md`) when the game teaches one letter. Never over the gameplay |
 | Zooms, ring and finger | `impeccable` `animate.md`: each move has to lead the eye to the target |
 | Each draft | `impeccable` review on the narrated freezes. `earshot` sync check with every tap, zoom, sticker and the result card as cues |
 | New sound needed | `earshot make`, after checking the existing `tut_` and `mg_` sounds |

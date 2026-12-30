@@ -71,6 +71,8 @@ fixed decisions win.
 | Each draft, cuts and pace | `cinetic-studio`: `tempo.py` for dull stretches, `study.py` on pans and morphs. A still board while the voice explains is fine |
 | Release | full `earshot critique` on `video.mp4`, `earshot measure` on `story.mp4`, and the `impeccable` guides for the thumbnail |
 
+The 3D letter in `craft-tools.md` isn't for the board: there the marker writes the letter.
+
 The pen has no sound on purpose, so a stroke without a sound isn't a fault.
 
 ## Instagram skills (`ig-*`)

@@ -35,6 +35,37 @@ ban on bouncy motion, big words or an end card. No ElevenLabs, Gemini or other p
 without a yes from the user. `motionmaxxing`'s `look.py` needs an FFmpeg text filter that
 this Mac's FFmpeg doesn't have, so check drafts with `cinetic-studio` and `earshot`.
 
+## 3D letter: the moment the taught letter arrives
+
+George approved this look on 2026-12-30: use it in the next letter video, and in letter
+videos after that unless he says otherwise. `Letter3D.tsx` builds the letter from the Coptic
+font, so all 32 work, small and capital. It drops in, bounces, turns to show its gold
+sides, bursts into blocks, builds itself again and opens its eyes. No Blender and no credits.
+
+In `video.json` it's a prop, timed like the others (seconds from the voice start):
+
+```json
+{"kind": "letter3d", "k": "2", "at": -0.3, "burstAt": 4, "outAt": 8, "x": 540, "y": 1330}
+```
+
+- **Once per video**, when the taught letter first appears. It replaces the flat letter in
+  that scene, so don't show both. Used everywhere, it stops being a surprise.
+- **Fit it to the voice.** Say the letter's name as it lands (0.4 s after `at`) or as it
+  comes back whole (1.9 s after `burstAt`). The full version needs about 8 s. Scenes are
+  4–5 s, so split it over two with a `cut` (same prop, `at` and `burstAt` moved back by the
+  first scene's length), or leave out `burstAt` for the short one: about 4.5 s with the eyes.
+- **With `burstAt`,** leave at least 4 s after `at`, or the slow turn is cut short.
+- `x`, `y` are its feet and `size` its scale. `"layer": "back"` puts it behind the brothers.
+  Keep the whole letter inside `SAFE`; the flying blocks may leave the screen.
+- **Colours:** `front` and `side` take AppColors names (coral and sunYellow by default).
+  Pick a front that stands out from the background.
+- **Eyes** have a spot for every letter. Look at a still, and move them with
+  `"eyes": [x, y, radius]` if they hide the part that makes the letter recognisable.
+- **Sounds are built in**, so don't add them again in `sfx`. Turn them down under a voice
+  with `volume` (about 0.5). For the sync check, the cues are the landing, the burst, the
+  rebuild and the eyes.
+- In a scene made in code, use `<Letter3D kind="letter3d" k="2" at={0} t={frame / FPS} fps={FPS} />`.
+
 ## impeccable: how it looks and moves
 
 Load the `impeccable` skill before designing, then read only the guides you need from
