@@ -2,7 +2,7 @@ import {faGlobe} from '@fortawesome/free-solid-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {characters} from '../generated/data';
+import {characters, images} from '../generated/data';
 import {color, END_SETTLE, FONT_AR, FONT_EN, SAFE} from '../theme';
 import {Background} from './Background';
 
@@ -11,7 +11,7 @@ import {Background} from './Background';
 // and of Instagram's 3:4 grid crop), and the brothers land and stand still
 // for the last END_SETTLE seconds so the video never ends mid-jump.
 // `link` (tutorials) adds the website address under the text.
-export const EndCard: React.FC<{ar: string; en: string; frames: number; link?: string}> = ({ar, en, frames, link}) => {
+export const EndCard: React.FC<{ar: string; en: string; frames: number; link?: string; ball?: boolean}> = ({ar, en, frames, link, ball}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const logo = spring({frame, fps, config: {damping: 8, stiffness: 150}});
@@ -51,6 +51,16 @@ export const EndCard: React.FC<{ar: string; en: string; frames: number; link?: s
         src={staticFile(fofo.file!)}
         style={{position: 'absolute', right: 1080 - SAFE.right + 20, top: feet - h * 0.9 + bounce(3) + (1 - bros) * 900, height: h * 0.9, width: (fofo.width / fofo.height) * h * 0.9}}
       />
+      {/* the ball that filled the screen falls back, bounces and lies still between the brothers */}
+      {ball && images.football && (() => {
+        const k = frame / fps;
+        const p = Math.min(1, k / 0.55);
+        const size = 3000 * Math.pow(1 - p, 2.2) + 170;
+        const b = Math.max(0, k - 0.55);
+        const hop = Math.abs(Math.sin(b * 6.5)) * 210 * Math.exp(-b * 3) * (b < 1.9 ? 1 : 0);
+        const y = 900 + (feet - 70 - 900) * p * p - hop;
+        return <Img src={staticFile(images.football)} style={{position: 'absolute', left: 505 - size / 2, top: y - size / 2, width: size, height: size, transform: `rotate(${-220 * (1 - Math.pow(1 - Math.min(1, k / 1.6), 2))}deg)`}} />;
+      })()}
     </AbsoluteFill>
   );
 };

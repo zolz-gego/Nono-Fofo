@@ -5,7 +5,11 @@ import {characters, images} from '../generated/data';
 import {ICONS} from '../icons';
 import {color, FONT_AR, FONT_COPTIC, FONT_EN} from '../theme';
 import type {PropSpec} from '../types';
+import {Lanterns, SkyWords} from './LivingProps';
+import {Dim, Festoon, Oo, Quiz} from './PartyProps';
+import {Firework, Football, Impact, Omegas} from './FestivalProps';
 import {Letter3D} from './Letter3D';
+import {Fireworks3D, Oo3D, SkyWords3D, SolidLetter} from './Solid';
 import {Alarm, Box, Bubble, Picture, Screen, Title} from './TeaserProps';
 
 // Motion-graphics props for story scenes. Every time is in seconds from the
@@ -55,7 +59,7 @@ const Starburst: React.FC<{size: number; fill: string}> = ({size, fill}) => {
 
 // ---------------------------------------------------------------- Grandpa's golden book
 
-const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, dropAt, openAt, burstAt, letterInAt, letterFrom = [540, 420], letter = 'A', found, only}) => {
+const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, dropAt, openAt, burstAt, letterInAt, letterFrom = [540, 420], letter = 'A', found, only, outAt}) => {
   const W = 640 * size;
   const H = 400 * size;
   // closed cover flips away, then the open book unfolds
@@ -69,7 +73,8 @@ const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, dropAt, 
   const li = since(t, letterInAt);
   // dropAt: falls from the sky and lands with a bounce
   if (dropAt !== undefined && t < dropAt) return null;
-  const dropY = dropAt === undefined ? 0 : (1 - sp(t - dropAt, fps, 9, 110)) * -1400;
+  if (outAt !== undefined && t > outAt + 0.5) return null;
+  const dropY = (dropAt === undefined ? 0 : (1 - sp(t - dropAt, fps, 9, 110)) * -1400) - (outAt !== undefined && t > outAt ? Math.pow((t - outAt) / 0.5, 2) * 1500 : 0);
 
   return (
     <div style={{position: 'absolute', left: x, top: y + dropY, width: 0, height: 0}}>
@@ -336,7 +341,8 @@ const Pyramid: React.FC<{size: number}> = ({size}) => (
   </svg>
 );
 
-const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, soundEn, start = 'float', at = 0, pyramidAt, letterAt, cardAt, pulseAt, soundAt, outAt}) => {
+const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, soundEn, start = 'float', at = 0, pyramidAt, letterAt, cardAt, pulseAt, soundAt, outAt, solid}) => {
+  if (start === 'float' && t < at - 0.05) return null;
   // float: drops in from the top and sways
   const drop = start === 'float' ? sp(t - at, fps, 10, 70) : 1;
   // pyramid weight: 1 = pyramid showing
@@ -420,7 +426,7 @@ const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, s
           {tile(1, smallIn)}
           {smallIn > 0 && (
             <div style={{position: 'absolute', left: tiles[1].x, top: tileY, width: TILE, height: TILE, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${smallIn * (1 + pulse * 0.18)})`}}>
-              <GoldLetter k={small} size={200} />
+              {solid ? <SolidLetter k={small} x={117} y={117} size={168} ry={Math.sin(t * 2 + 1) * 0.4 + (pk >= 0 ? Math.PI * 2 * (1 - Math.pow(1 - Math.min(1, pk / 0.9), 3)) : 0)} rx={-0.08} /> : <GoldLetter k={small} size={200} />}
             </div>
           )}
         </div>
@@ -435,11 +441,11 @@ const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, s
         })}
       {/* the sound chip: ا = a */}
       {chip > 0 && sound && (
-        <div style={{position: 'absolute', left: 540 - 230, top: C.y + C.h + 34, width: 460, height: 140, borderRadius: 70, background: color('leafGreen'), border: `9px solid ${color('cocoa')}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, color: 'white', transform: `scale(${chip}) rotate(${2 * chip}deg)`}}>
+        <div style={{position: 'absolute', left: 540 - (sound.length > 2 ? 330 : 230), top: C.y + C.h + 34, width: sound.length > 2 ? 660 : 460, height: 140, borderRadius: 70, background: color('leafGreen'), border: `9px solid ${color('cocoa')}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, color: 'white', transform: `scale(${chip}) rotate(${2 * chip}deg)`}}>
           <span style={{fontSize: 60}}>
             <FontAwesomeIcon icon={ICONS.sound} />
           </span>
-          <span dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: 120, lineHeight: 1}}>
+          <span dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: sound.length > 2 ? 88 : 120, lineHeight: 1, whiteSpace: 'nowrap'}}>
             {sound}
           </span>
           <span style={{fontFamily: FONT_EN, fontWeight: 800, fontSize: 72, lineHeight: 1, color: color('cream')}}>= {soundEn}</span>
@@ -449,7 +455,7 @@ const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, s
       <div style={{position: 'absolute', left: cx - 300, top: cy - 300, width: 600, height: 600, borderRadius: '50%', background: `radial-gradient(circle, ${GLOW} 0%, transparent 65%)`, opacity: (1 - cardIn) * (0.7 + 0.3 * Math.sin(t * 5))}} />
       {/* the capital letter (floats, then sits in its tile) */}
       <div style={{position: 'absolute', left: cx - size / 2, top: cy - size / 2, width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 1 - pyr, transform: `rotate(${sway}deg) scale(${1 - melt * 0.4}, ${1 + melt * 0.3})`}}>
-        <GoldLetter k={capital} size={size} />
+        {solid ? <SolidLetter k={capital} x={size / 2} y={size / 2} size={size * 0.84} ry={Math.sin(t * 2) * 0.4 + Math.PI * 2 * cardIn} rx={-0.08} /> : <GoldLetter k={capital} size={size} />}
       </div>
       {/* Nono's pyramid */}
       {pyr > 0 && (
@@ -1108,7 +1114,7 @@ const Vortex: React.FC<P<'vortex'>> = ({t, fps, at, outAt, x = 540, y = 900, siz
 
 // ---------------------------------------------------------------- a dropped gold letter (falls, tumbles, rests and glows)
 
-const Drop: React.FC<P<'drop'>> = ({t, k, size = 200, outAt, path}) => {
+const Drop: React.FC<P<'drop'>> = ({t, k, size = 200, outAt, path, solid, eyesAt}) => {
   if (!path.length || t < path[0].at) return null;
   const out = outAt !== undefined ? interpolate(t - outAt, [0, 0.2], [1, 0], clamp) : 1;
   if (out <= 0) return null;
@@ -1121,16 +1127,23 @@ const Drop: React.FC<P<'drop'>> = ({t, k, size = 200, outAt, path}) => {
   const y = a.y + (b.y - a.y) * p - Math.sin(p * Math.PI) * (b.hop ?? 0);
   const resting = b === a || (i === path.length - 2 && p >= 1);
   // spins while it tumbles, settles upright
-  const spin = resting ? 0 : (b.x < a.x ? -1 : 1) * p * 360 * (b.hop ? 1 : 0.5);
+  const still = a.x === b.x && a.y === b.y && !b.hop; // waiting in place (e.g. held in hands)
+  const spin = resting || still ? 0 : (b.x < a.x ? -1 : 1) * p * 360 * (b.hop ? 1 : 0.5);
   const rest = resting ? t - path[path.length - 1].at : 0;
   const glow = resting ? 0.6 + 0.4 * Math.sin(rest * 6) : 0.4;
   const bob = resting ? Math.sin(rest * 3) * 8 : 0;
   return (
     <div style={{position: 'absolute', left: x, top: y + bob, width: 0, height: 0, transform: `scale(${out})`}}>
       <div style={{position: 'absolute', left: -size * 1.1, top: -size * 1.1, width: size * 2.2, height: size * 2.2, borderRadius: '50%', background: `radial-gradient(circle, ${GLOW} 0%, transparent 62%)`, opacity: glow}} />
+      {solid ? (
+        // tumbles as it falls, turns to look around while it is held
+        <SolidLetter k={k} size={size} sharp={1.8} rz={resting || still ? Math.sin(t * 5) * 0.05 : (-spin * Math.PI) / 180 / 3} ry={still ? Math.sin(t * 2.2) * 0.32 : resting ? 0 : p * Math.PI * 2} rx={-0.06}
+          eyes={eyesAt === undefined || t < eyesAt ? 0 : sp(t - eyesAt, 30, 9, 220)} eyesFrame={eyesAt === undefined ? 0 : (t - eyesAt) * 30} />
+      ) : (
       <div style={{position: 'absolute', left: -size / 2, top: -size / 2, width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `rotate(${spin}deg)`}}>
         <GoldLetter k={k} size={size} style={{textShadow: [...Array.from({length: 12}, (_, n) => `${Math.cos((n / 12) * Math.PI * 2) * 6}px ${Math.sin((n / 12) * Math.PI * 2) * 6}px 0 white`), `0 0 ${size * 0.15}px ${GLOW}`].join(', ')}} />
       </div>
+      )}
     </div>
   );
 };
@@ -1382,11 +1395,14 @@ const Travel: React.FC<P<'travel'>> = ({t, fps, at, until, from, to, ease, intro
 
 // ---------------------------------------------------------------- layers
 
-const BACK = new Set(['book', 'egypt', 'speed', 'vortex', 'travel']);
-const SCREEN = new Set(['compare', 'twoIotas', 'title', 'alarm', 'banner', 'speech']);
+// the light of the scene (time of day) on painted things
+const Lit: React.FC<{light?: string; children: React.ReactNode}> = ({light, children}) => (light ? <div style={{position: 'absolute', left: 0, top: 0, width: 0, height: 0, filter: light}}>{children}</div> : <>{children}</>);
+
+const BACK = new Set(['firework', 'fireworks3d', 'festoon', 'oo', 'quiz', 'book', 'egypt', 'speed', 'vortex', 'travel']);
+const SCREEN = new Set(['compare', 'twoIotas', 'title', 'alarm', 'banner', 'speech', 'lanterns', 'skywords']);
 
 // Props behind the characters (`layer="back"`) or in front of them.
-export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'back' | 'front' | 'screen'}> = ({props, voiceFrom, layer}) => {
+export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; clock?: number; layer: 'back' | 'front' | 'screen'; light?: string}> = ({props, voiceFrom, clock = 0, layer, light}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = (frame - voiceFrom) / fps;
@@ -1394,14 +1410,14 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
     <>
       {(props ?? [])
         .filter((p) =>
-          p.kind === 'shake'
+          p.kind === 'shake' || p.kind === 'fore'
             ? false
-            : SCREEN.has(p.kind)
+            : SCREEN.has(p.kind) || (p.kind === 'dim' && p.layer === 'screen')
               ? layer === 'screen'
-              : layer !== 'screen' && (p.kind === 'statues' ? p.layer !== 'front' : p.kind === 'image' || p.kind === 'letter3d' ? p.layer === 'back' : BACK.has(p.kind)) === (layer === 'back'),
+              : layer !== 'screen' && (p.kind === 'statues' ? p.layer !== 'front' : p.kind === 'image' || p.kind === 'letter3d' ? p.layer === 'back' : p.kind === 'dim' ? true : BACK.has(p.kind)) === (layer === 'back'),
         )
         .map((p, i) => {
-          const q = {...p, t, fps} as never;
+          const q = {...p, t, fps, clock: (clock + frame) / fps} as never;
           switch (p.kind) {
             case 'book':
               return <Book key={i} {...(q as P<'book'>)} />;
@@ -1414,7 +1430,13 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
             case 'speed':
               return <Speed key={i} {...(q as P<'speed'>)} />;
             case 'ball':
-              return <Ball key={i} {...(q as P<'ball'>)} />;
+              return p.path ? <Lit key={i} light={light}><Football {...(q as Parameters<typeof Football>[0])} /></Lit> : <Ball key={i} {...(q as P<'ball'>)} />;
+            case 'omegas':
+              return <Omegas key={i} {...(q as Parameters<typeof Omegas>[0])} />;
+            case 'impact':
+              return <Impact key={i} {...(q as Parameters<typeof Impact>[0])} />;
+            case 'firework':
+              return <Firework key={i} {...(q as Parameters<typeof Firework>[0])} />;
             case 'rain':
               return <Rain key={i} {...(q as P<'rain'>)} />;
             case 'arrow':
@@ -1433,6 +1455,8 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
               return <TwoIotas key={i} {...(q as P<'twoIotas'>)} />;
             case 'banner':
               return <Banner key={i} {...(q as P<'banner'>)} />;
+            case 'fireworks3d':
+              return <Fireworks3D key={i} {...(q as P<'fireworks3d'>)} clock={clock} />;
             case 'letter3d':
               return <Letter3D key={i} {...(q as P<'letter3d'>)} />;
             case 'confetti':
@@ -1452,13 +1476,25 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
             case 'box':
               return <Box key={i} {...(q as P<'box'>)} />;
             case 'image':
-              return <Picture key={i} {...(q as P<'image'>)} />;
+              return <Lit key={i} light={light}><Picture {...(q as P<'image'>)} /></Lit>;
             case 'vortex':
               return <Vortex key={i} {...(q as P<'vortex'>)} />;
             case 'travel':
               return <Travel key={i} {...(q as P<'travel'>)} />;
             case 'drop':
               return <Drop key={i} {...(q as P<'drop'>)} />;
+            case 'festoon':
+              return <Festoon key={i} {...(q as Parameters<typeof Festoon>[0])} />;
+            case 'oo':
+              return p.solid ? <Oo3D key={i} {...(q as Parameters<typeof Oo3D>[0])} /> : <Oo key={i} {...(q as Parameters<typeof Oo>[0])} />;
+            case 'lanterns':
+              return <Lanterns key={i} {...(q as Parameters<typeof Lanterns>[0])} />;
+            case 'skywords':
+              return p.solid ? <SkyWords3D key={i} {...(q as Parameters<typeof SkyWords3D>[0])} /> : <SkyWords key={i} {...(q as Parameters<typeof SkyWords>[0])} />;
+            case 'dim':
+              return <Dim key={i} {...(q as Parameters<typeof Dim>[0])} />;
+            case 'quiz':
+              return <Quiz key={i} {...(q as Parameters<typeof Quiz>[0])} />;
             case 'bubble':
               return <Bubble key={i} {...(q as P<'bubble'>)} />;
             default:

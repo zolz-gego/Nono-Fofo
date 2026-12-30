@@ -50,6 +50,11 @@
           "fallback": "wrong",
           "desc": "Nono stomping in a tantrum: one foot up, fists down, cheeks puffed, frowning (009)"
         },
+        "banana": {
+          "file": "images/nono-banana.png",
+          "fallback": "encourage",
+          "desc": "Nono chewing with puffed cheeks, a half-peeled banana in his hand (011)"
+        },
         "ring": {
           "file": "images/nono-ring.png",
           "fallback": "hint",
@@ -59,6 +64,21 @@
           "file": "images/nono-fall.png",
           "fallback": "sit",
           "desc": "Nono flat on the ground after a tumble, legs up, dazed grin (010)"
+        },
+        "lookup": {
+          "file": "images/nono-lookup.png",
+          "fallback": "surprised",
+          "desc": "Nono looking straight up, amazed (011)"
+        },
+        "lift": {
+          "file": "images/nono-lift.png",
+          "fallback": "cheer",
+          "desc": "Nono lifting something over his head with both hands, like a cup (011)"
+        },
+        "dance": {
+          "file": "images/nono-dance.png",
+          "fallback": "celebrate",
+          "desc": "Nono dancing with one knee up, laughing (011)"
         }
       }
     },
@@ -108,6 +128,11 @@
           "fallback": "wrong",
           "desc": "Fofo cross with Nono: fists on hips, frowning, puffed cheeks, leaning forward (008)"
         },
+        "hush": {
+          "file": "images/fofo-hush.png",
+          "fallback": "whisper",
+          "desc": "Fofo whispering kindly behind his hand: whisper with soft raised eyebrows, edited in code (011)"
+        },
         "whisper": {
           "file": "images/fofo-whisper.png",
           "fallback": "hint",
@@ -127,6 +152,26 @@
           "file": "images/fofo-fall.png",
           "fallback": "sit",
           "desc": "Fofo sitting on the ground after a tumble, rubbing his head, cross (010)"
+        },
+        "lookup": {
+          "file": "images/fofo-lookup.png",
+          "fallback": "surprised",
+          "desc": "Fofo looking straight up, amazed (011)"
+        },
+        "lift": {
+          "file": "images/fofo-lift.png",
+          "fallback": "cheer",
+          "desc": "Fofo lifting something over his head with both hands, like a cup (011)"
+        },
+        "dance": {
+          "file": "images/fofo-dance.png",
+          "fallback": "celebrate",
+          "desc": "Fofo dancing with one knee up, laughing (011)"
+        },
+        "kick": {
+          "file": "images/fofo-kick.png",
+          "fallback": "run",
+          "desc": "Fofo kicking a ball to the right, one leg up (011)"
         }
       }
     },
@@ -164,6 +209,31 @@
         }
       }
     },
+    "banana": {
+      "desc": "The banana seller from the Nubian street (big white turban, pale-blue galabeya, mustard scarf, grey moustache), video 011, voice `BananaMan`. Original character. Cut-out PNGs, same framing for every pose.",
+      "source": "AI image tool, prompts in videos/011-nubia-omega/images.md (shout, quiz and smile are edits of idle made in code)",
+      "poses": {
+        "idle": {
+          "file": "images/banana-man-idle.png",
+          "desc": "hands on his belly, warm open smile"
+        },
+        "shout": {
+          "file": "images/banana-man-shout.png",
+          "fallback": "idle",
+          "desc": "mouth wide open, calling out to the street"
+        },
+        "quiz": {
+          "file": "images/banana-man-quiz.png",
+          "fallback": "idle",
+          "desc": "holds a banana up like a TV host's microphone"
+        },
+        "smile": {
+          "file": "images/banana-man-smile.png",
+          "fallback": "idle",
+          "desc": "big laugh, eyes squeezed shut"
+        }
+      }
+    },
     "othmana": {
       "desc": "عثمانة, a cheeky Nubian boy from Aswan (white galabeya, colourful Nubian scarf, embroidered cap), video 010, voice `Othmana`. Original character. Cut-out PNGs, same framing for every pose.",
       "source": "AI image tool, prompts in videos/010-aswan-o/images.md",
@@ -179,6 +249,11 @@
         "talk": {
           "file": "images/othmana-talk.png",
           "desc": "mouth open mid-word, one hand out explaining"
+        },
+        "secret": {
+          "file": "images/othmana-secret.png",
+          "fallback": "idle",
+          "desc": "hands together, open friendly smile, about to tell a happy secret: idle face on the sneaky body, edited in code (011)"
         },
         "sneaky": {
           "file": "images/othmana-sneaky.png",
@@ -270,12 +345,119 @@
       "height": 962,
       "source": "AI image tool, prompts in videos/009-khufu-ita/images.md"
     },
+    "nubia-street": {
+      "file": "images/nubia-street.png",
+      "desc": "A street in a Nubian village: two rows of painted houses with domes, the Nile and a felucca far away, open sky on top, empty sandy street in front (portrait backdrop)",
+      "width": 1520,
+      "height": 2702,
+      "source": "AI image tool, prompts in videos/011-nubia-omega/images.md"
+    },
+    "banana-cart": {
+      "file": "images/banana-cart.png",
+      "desc": "Turquoise wooden street cart piled with bananas under a striped sunshade, handles on the right (cut-out, side view)",
+      "source": "AI image tool, prompts in videos/011-nubia-omega/images.md"
+    },
     "aswan-nile": {
       "file": "images/aswan-nile.png",
       "desc": "Aswan on the Nile: Philae temple on its island, white feluccas, colourful Nubian domed houses on the far bank, palms, open sandy ground in front (portrait backdrop)",
       "width": 1080,
       "height": 1920,
       "source": "AI image tool, prompts in videos/010-aswan-o/images.md"
+    },
+    "football": {
+      "file": "images/football.png",
+      "desc": "Black and white leather football with a brown outline (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubia-street-sunset": {
+      "file": "images/nubia-street-sunset.png",
+      "desc": "nubia-street at sunset, big low sun; lines up exactly with the day one",
+      "width": 1520,
+      "height": 2702,
+      "source": "Gemini (Nano Banana), cut out in code, from nubia-street"
+    },
+    "nubia-street-night": {
+      "file": "images/nubia-street-night.png",
+      "desc": "nubia-street at night: full moon, stars, lit windows and lanterns; lines up exactly with the day one",
+      "width": 1520,
+      "height": 2702,
+      "source": "Gemini (Nano Banana), cut out in code, from nubia-street"
+    },
+    "nubian-drummer": {
+      "file": "images/nubian-drummer.png",
+      "desc": "Nubian villager at a party: young man in white playing a big frame drum (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubian-grandma": {
+      "file": "images/nubian-grandma.png",
+      "desc": "Nubian villager at a party: grandmother in an embroidered black dress and purple scarf, clapping (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubian-girl": {
+      "file": "images/nubian-girl.png",
+      "desc": "Nubian villager at a party: little girl in a pink and yellow dress, dancing with her arms up (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubian-clapper": {
+      "file": "images/nubian-clapper.png",
+      "desc": "Nubian villager at a party: man in a pale blue galabeya and patterned cap, clapping (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubia-street-sky": {
+      "file": "images/nubia-street-sky.jpg",
+      "desc": "The day sky of nubia-street on its own, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street"
+    },
+    "nubia-street-town": {
+      "file": "images/nubia-street-town.png",
+      "desc": "The day street with a see-through sky, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street"
+    },
+    "nubia-street-sunset-sky": {
+      "file": "images/nubia-street-sunset-sky.jpg",
+      "desc": "The sunset sky of nubia-street on its own, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-sunset"
+    },
+    "nubia-street-sunset-town": {
+      "file": "images/nubia-street-sunset-town.png",
+      "desc": "The sunset street with a see-through sky, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-sunset"
+    },
+    "nubia-street-night-sky": {
+      "file": "images/nubia-street-night-sky.jpg",
+      "desc": "The night sky of nubia-street on its own, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-night"
+    },
+    "nubia-street-night-town": {
+      "file": "images/nubia-street-night-town.png",
+      "desc": "The night street with a see-through sky, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-night"
+    },
+    "fore-pots": {
+      "file": "images/fore-pots.png",
+      "desc": "Nubian clay pots with bougainvillea, close to the lens (fore prop; Gemini)",
+      "height": 843,
+      "width": 775,
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "fore-palm": {
+      "file": "images/fore-palm.png",
+      "desc": "Date palm branch hanging from the top right, close to the lens (fore prop; Gemini)",
+      "height": 848,
+      "width": 800,
+      "source": "Gemini (Nano Banana), cut out in code"
     }
   },
   "sfx": {
@@ -389,6 +571,41 @@
       "desc": "Big happy gulps of water: three glugs and an 'aah' splash",
       "duration": 0.69
     },
+    "mg_ball_kick": {
+      "file": "sfx/mg_ball_kick.wav",
+      "desc": "Football being kicked: a tight leathery thump with a slap on top",
+      "duration": 0.16
+    },
+    "mg_ball_hit": {
+      "file": "sfx/mg_ball_hit.wav",
+      "desc": "Football bonking a head: hollow rubbery 'tonk', then two smaller bounces",
+      "duration": 0.83
+    },
+    "mg_letter_slip": {
+      "file": "sfx/mg_letter_slip.wav",
+      "desc": "Small letters slip out of a word: five rising bubbly plinks",
+      "duration": 1.71
+    },
+    "mg_night_falls": {
+      "file": "sfx/mg_night_falls.wav",
+      "desc": "Day turns into a magic night: soft low swell, a falling shimmer and lamps lighting up one by one",
+      "duration": 3.03
+    },
+    "mg_firework": {
+      "file": "sfx/mg_firework.wav",
+      "desc": "Firework: a climbing whistle, a soft boom at 0.55 s and crackling sparks",
+      "duration": 2.63
+    },
+    "mg_sail": {
+      "file": "sfx/mg_sail.wav",
+      "desc": "A big felucca sail sweeps past: heavy cloth whoosh with two flaps",
+      "duration": 0.94
+    },
+    "mg_party_drums": {
+      "file": "sfx/mg_party_drums.wav",
+      "desc": "Nubian party groove at 90 BPM (same tempo as place_nile): frame drum, claps and jingles, 6 bars = 16 s, starts on the beat",
+      "duration": 16.67
+    },
     "wb_marker": {
       "file": "sfx/wb_marker.wav",
       "desc": "Whiteboard marker writing: 8 s loop of short felt-tip strokes (played only while the pen moves)",
@@ -418,6 +635,11 @@
       "file": "sfx/tut_highlight.wav",
       "desc": "Tutorial highlight ring appears: tiny glassy shimmer",
       "duration": 1.18
+    },
+    "mg_vortex": {
+      "file": "sfx/mg_vortex.wav",
+      "desc": "Magic swirl / portal opens and sucks in: spinning wind that rises, with a wobbly whistle and sparkles",
+      "duration": 2.63
     },
     "mg_fly_buzz": {
       "file": "sfx/mg_fly_buzz.wav",
@@ -452,11 +674,6 @@
       "desc": "Small stone statues running past: clattering footsteps + whoosh",
       "duration": 2.7,
       "source": "ElevenLabs Sound Effects, prompts in videos/004-running-letter/sounds.md (trimmed)"
-    },
-    "mg_vortex": {
-      "file": "sfx/mg_vortex.wav",
-      "desc": "Magic swirl / portal opens and sucks in: spinning wind that rises, with a wobbly whistle and sparkles",
-      "duration": 2.63
     }
   },
   "music": {

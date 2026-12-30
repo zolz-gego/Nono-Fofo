@@ -298,7 +298,7 @@ export const Bubble: React.FC<P<'bubble'>> = ({t, fps, ar, en, at, outAt, x = 54
 // ---------------------------------------------------------------- social image
 
 // A social image (e.g. the covered surprise) springing in; a dashed placeholder until the PNG exists.
-export const Picture: React.FC<P<'image'>> = ({t, fps, id, at, outAt, x: x0 = 540, y: y0 = 820, height: h0 = 700, rot = 0, from = 'pop', glow, path, walk, flip}) => {
+export const Picture: React.FC<P<'image'>> = ({t, fps, id, at, outAt, x: x0 = 540, y: y0 = 820, height: h0 = 700, rot = 0, from = 'pop', glow, path, walk, danceAt, beat = 0.667, flip}) => {
   const k = t - at;
   if (k < 0) return null;
   const o = outAt == null ? 0 : interpolate(t - outAt, [0, 0.25], [0, 1], clamp);
@@ -314,9 +314,11 @@ export const Picture: React.FC<P<'image'>> = ({t, fps, id, at, outAt, x: x0 = 54
   const height = keys.length > 1 ? lerp('height') : h0;
   const moving = keys.length > 1 && keys.some((q, i) => i > 0 && t >= keys[i - 1].at && t <= q.at);
   const bob = walk && moving ? -Math.abs(Math.sin(t * 9)) * height * 0.025 : 0;
-  const sway = walk ? (moving ? Math.sin(t * 9) * 1.5 : 0) : Math.sin(t * 2) * 1.5;
+  const dancing = danceAt !== undefined && t >= danceAt ? Math.min(1, (t - danceAt) * 3) : 0;
+  const dance = dancing * -Math.abs(Math.sin(((t - (danceAt ?? 0)) / beat) * Math.PI)) * height * 0.07;
+  const sway = dancing ? Math.sin(((t - danceAt!) / beat) * Math.PI) * 6 * dancing : walk ? (moving ? Math.sin(t * 9) * 1.5 : 0) : Math.sin(t * 2) * 1.5;
   return (
-    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) translateY(${dy + bob}px) rotate(${rot + sway}deg) scale(${s}) scaleX(${flip ? -1 : 1})`}}>
+    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) translateY(${dy + bob + dance}px) rotate(${rot + sway}deg) scale(${s}) scaleX(${flip ? -1 : 1})`}}>
       {glow && (
         <div style={{position: 'absolute', left: '50%', top: '50%', width: height * 1.6, height: height * 1.6, transform: 'translate(-50%, -50%)', borderRadius: '50%', background: `radial-gradient(circle, ${color('foundGlow')}, transparent 65%)`, opacity: 0.6 + 0.3 * Math.sin(t * 4)}} />
       )}

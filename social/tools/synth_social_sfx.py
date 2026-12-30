@@ -204,6 +204,90 @@ def _():
     return m.out()
 
 
+# ================================================================ football (011)
+
+@sfx("mg_ball_kick", "Football being kicked: a tight leathery thump with a slap on top", 0.85)
+def _():
+    m = Mix()
+    m.add(osc(sweep(210, 62, 0.16, "fast"), 0.16) * perc(0.16, 0.001, 0.05), 0, 1.0)
+    m.add(svf(noise(0.05), 1500, q=0.9, mode="bp") * perc(0.05, 0.0005, 0.012), 0, 0.8)
+    m.add(osc(sweep(420, 300, 0.07), 0.07) * perc(0.07, 0.001, 0.02), 0.002, 0.35)
+    return m.out()
+
+
+@sfx("mg_ball_hit", "Football bonking a head: hollow rubbery 'tonk', then two smaller bounces", 0.9)
+def _():
+    def tonk(f, d):
+        x = osc(sweep(f * 1.5, f, d, "fast"), d) + 0.45 * osc(sweep(f * 3.1, f * 2.35, d, "fast"), d) * perc(d, 0.001, 0.03)
+        return x * perc(d, 0.001, d * 0.28) + 0.5 * svf(noise(d), 1100, q=1.2, mode="bp") * perc(d, 0.0005, 0.012)
+    m = Mix()
+    m.add(tonk(235, 0.24), 0, 1.0)
+    m.add(tonk(150, 0.16), 0.42, 0.35)
+    m.add(tonk(140, 0.13), 0.7, 0.2)
+    return m.out()
+
+
+# ================================================================ village party (011)
+
+@sfx("mg_letter_slip", "Small letters slip out of a word: five rising bubbly plinks", 0.45)
+def _():
+    m = Mix()
+    for i, n in enumerate(("C6", "D6", "E6", "G6", "C7")):
+        m.add(marimba(n, 0.4), i * 0.13, 0.6).add(pop(700 + i * 130, 0.07), i * 0.13, 0.35)
+    return reverb(m.out(), 0.2)
+
+
+@sfx("mg_night_falls", "Day turns into a magic night: soft low swell, a falling shimmer and lamps lighting up one by one", 0.8)
+def _():
+    d = 2.2
+    m = Mix().add(whoosh(1.5, 180, 1600, q=0.8), 0, 0.7).add(osc(sweep(110, 165, d), d) * hump(d), 0, 0.35)
+    for i, n in enumerate(("C7", "A6", "G6", "E6", "D6", "C6")):
+        m.add(glass(n, 0.7), 0.15 + i * 0.11, 0.3)
+    for i, n in enumerate(("G5", "C6", "E6", "G6", "C7")):
+        m.add(chime(n, 0.9), 1.0 + i * 0.12, 0.45)
+    return reverb(m.out(), 0.35)
+
+
+@sfx("mg_firework", "Firework: a climbing whistle, a soft boom at 0.55 s and crackling sparks", 0.75)
+def _():
+    m = Mix().add(osc(sweep(500, 1900, 0.52, "exp"), 0.52, vib=0.01, vib_rate=14) * hump(0.52), 0, 0.16)
+    m.add(thud(58, 0.6), 0.55, 1.2).add(svf(noise(0.5), 900, mode="lp") * perc(0.5, 0.002, 0.12), 0.55, 0.7)
+    r = np.random.default_rng(4)
+    for i in range(34):
+        m.add(click(0.02, 3000 + r.random() * 4000), 0.75 + 1.2 * r.random() ** 1.5, 0.12 + 0.3 * r.random())
+    return reverb(m.out(), 0.25)
+
+
+@sfx("mg_sail", "A big felucca sail sweeps past: heavy cloth whoosh with two flaps", 0.8)
+def _():
+    m = Mix().add(whoosh(0.95, 160, 1300, q=0.7), 0, 1.0)
+    for at in (0.34, 0.52, 0.68):
+        m.add(svf(noise(0.12), 520, q=0.8) * perc(0.12, 0.004, 0.035), at, 0.9)
+    return m.out()
+
+
+@sfx("mg_party_drums", "Nubian party groove at 90 BPM (same tempo as place_nile): frame drum, claps and jingles, 6 bars = 16 s, starts on the beat", 0.8)
+def _():
+    b, m, r = 60 / 90, Mix(), np.random.default_rng(7)
+
+    def clap():
+        x = Mix()
+        for k in range(4):
+            x.add(svf(noise(0.1), 1500 + 300 * k, q=1.1, mode="bp") * perc(0.1, 0.0005, 0.018), k * 0.009 + r.random() * 0.006, 1.1)
+        return x.out()
+    for bar in range(6):
+        t0 = bar * 4 * b
+        for at, s, g in ((0, "d", 1), (0.5, "t", 0.5), (1.5, "t", 0.55), (2, "d", 0.9), (2.5, "d", 0.45), (3, "t", 0.65), (3.5, "t", 0.35), (3.75, "t", 0.3)):
+            m.add(doum() if s == "d" else tek(), t0 + at * b, g)
+        for at in (1, 3):
+            m.add(clap(), t0 + at * b, 0.75)
+        if bar % 2:
+            m.add(clap(), t0 + 3.5 * b, 0.55)
+        for e in range(8):
+            m.add(svf(noise(0.07), 8200, q=2.5, mode="bp") * perc(0.07, 0.001, 0.016), t0 + e * b / 2, 0.22 if e % 2 else 0.12)
+    return reverb(m.out(), 0.1)
+
+
 # ================================================================ whiteboard
 
 @sfx("wb_marker", "Whiteboard marker writing: 8 s loop of short felt-tip strokes (played only while the pen moves)", 0.55)

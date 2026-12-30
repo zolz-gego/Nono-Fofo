@@ -1,6 +1,6 @@
 import React from 'react';
-import {Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {characters} from '../generated/data';
+import {Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {characters, faces} from '../generated/data';
 import {color} from '../theme';
 import type {CharacterSpec} from '../types';
 
@@ -8,28 +8,49 @@ const HEIGHT = 760; // on-screen height of a standing character
 const FEET_Y = 1300;
 const X = {center: 540, left: 330, right: 750};
 
+// Blinks: about every three seconds, never two people together, now and then a double one. -1 open, 0 half, 1 shut.
+const blink = (who: string, frame: number) => {
+  const cell = 88;
+  const n = Math.floor(frame / cell);
+  const at = n * cell + 8 + Math.floor(random(`blink-${who}-${n}`) * (cell - 30));
+  for (const b of random(`twice-${who}-${n}`) < 0.2 ? [at, at + 9] : [at]) {
+    const k = frame - b;
+    if (k >= 0 && k < 5) return k === 0 || k === 4 ? 0 : 1;
+  }
+  return -1;
+};
+
+// Which mouth: 0 shut … 4 wide, 5 and 6 the round "ooo" (cells of make_faces.py). -1 = as drawn.
+export const mouthShape = (level: number, oo: boolean) => (oo && level > 0.12 ? (level > 0.5 ? 6 : 5) : level < 0.07 ? 0 : level < 0.24 ? 1 : level < 0.48 ? 2 : level < 0.8 ? 3 : 4);
+
 // One brother. `amp` (0..1) is how loud he's speaking right now: he bobs,
 // squashes and tilts with it, so he looks like he's talking.
-export const Character: React.FC<{spec: CharacterSpec; amp: number}> = ({spec, amp}) => {
+export const Character: React.FC<{spec: CharacterSpec; amp: number; alive?: boolean; mouth?: number}> = ({spec, amp: amp0, alive, mouth = -1}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
+
+  const amp = alive ? amp0 * 0.6 : amp0; // the mouth does the talking, the body bobs less
 
   let pose = spec.pose;
   let prevPose = pose;
   let swapFrame = -1;
   let fade = false;
+  let quiet = false;
+  let grow = 1; // a sitting pose is shorter than a standing one
   for (const s of spec.swaps ?? []) {
     if (frame >= s.at * fps) {
       prevPose = pose;
       pose = s.pose;
+      grow = s.size ?? 1;
       swapFrame = Math.round(s.at * fps);
       fade = !!s.fade;
+      quiet = !!s.quiet;
     }
   }
   // dissolve: the old pose fades out over the new one
   const fadeK = fade ? Math.min(1, (frame - swapFrame) / (0.45 * fps)) : 1;
   const info = characters[spec.who][pose];
-  const height = HEIGHT * (spec.size ?? 1);
+  const height = HEIGHT * (spec.size ?? 1) * grow;
   const scale = height / info.height;
   const w = info.width * scale;
 
@@ -57,7 +78,7 @@ export const Character: React.FC<{spec: CharacterSpec; amp: number}> = ({spec, a
   }
 
   // A little hop each time the pose changes.
-  const hop = swapFrame >= 0 && !fade ? Math.sin(Math.min(1, (frame - swapFrame) / 9) * Math.PI) * 50 : 0;
+  const hop = swapFrame >= 0 && !fade ? Math.sin(Math.min(1, (frame - swapFrame) / 9) * Math.PI) * (quiet ? 22 : 50) : 0;
   const swapPop = swapFrame >= 0 && !fade ? spring({frame: frame - swapFrame, fps, config: {damping: 9, stiffness: 220}}) : 1;
 
   // Repeated jumps (e.g. trying to reach something high).
@@ -80,13 +101,17 @@ export const Character: React.FC<{spec: CharacterSpec; amp: number}> = ({spec, a
   let flip = !!spec.flip;
   let spin = 0;
   let msc = 1;
+  let stepSize = 1;
+  let step = 0; // walking: little steps while a `walk` move runs
   for (const m of spec.moves ?? []) {
     const a = m.at * fps;
     if (frame < a) break;
     const d = (m.dur ?? 0.4) * fps;
     // a move shorter than a frame is a jump: it applies from its first frame
     const k = d <= 1 ? 1 : Math.min(1, (frame - a) / d);
-    const e = k < 1 ? 1 - Math.pow(1 - k, 2.2) : 1;
+    const e = k >= 1 ? 1 : m.walk ? k + (Math.sin(k * Math.PI * 2) * -0.08) : 1 - Math.pow(1 - k, 2.2);
+    step = m.walk && k < 1 ? ((frame - a) / fps) * 11 : 0;
+    stepSize = Math.min(1, (1 - k) * 6);
     mx = mx + (m.to - mx) * e;
     if (m.toY !== undefined) my = my + (m.toY - my) * e;
     if (m.flip !== undefined) flip = m.flip;
@@ -102,7 +127,7 @@ export const Character: React.FC<{spec: CharacterSpec; amp: number}> = ({spec, a
     width: w,
     height,
     transformOrigin: '50% 100%',
-    transform: `${spin || msc !== 1 ? `translateY(${-height / 2}px) rotate(${spin}deg) scale(${msc}) translateY(${height / 2}px) ` : ''}translateY(${talkY - hop - jump}px) rotate(${tilt}deg) scale(${(sx * s * (0.85 + 0.15 * swapPop)) / Math.sqrt(land)}, ${sy * s * (0.85 + 0.15 * swapPop) * land}) ${flip ? 'scaleX(-1)' : ''}`,
+    transform: `${spin || msc !== 1 ? `translateY(${-height / 2}px) rotate(${spin}deg) scale(${msc}) translateY(${height / 2}px) ` : ''}translateY(${talkY - hop - jump - Math.abs(Math.sin(step)) * 24 * stepSize}px) rotate(${tilt + Math.sin(step) * 3.5 * stepSize}deg) scale(${(sx * s * (0.85 + 0.15 * swapPop)) / Math.sqrt(land)}, ${sy * s * (0.85 + 0.15 * swapPop) * land}) ${flip ? 'scaleX(-1)' : ''}`,
     filter: 'drop-shadow(0 10px 0 rgba(0,0,0,0.08))',
   };
   const prev = characters[spec.who][prevPose];
@@ -112,6 +137,27 @@ export const Character: React.FC<{spec: CharacterSpec; amp: number}> = ({spec, a
       <>
         <Img src={staticFile(prev.file)} style={{...style, left: (style.left as number) + (w - pw) / 2, width: pw, opacity: 1 - fadeK}} />
         <Img src={staticFile(info.file)} style={{...style, opacity: fadeK}} />
+      </>
+    );
+  }
+  const face = alive ? faces[spec.who]?.[pose] : undefined;
+  if (alive && info.file) {
+    const lift = hop + jump + Math.abs(Math.sin(step)) * 24 * stepSize;
+    const sw = Math.min(w, (height * 0.5) / grow ** 2) * 0.82;
+    const patch = (b: {x: number; y: number; w: number; h: number; sx: number}, i: number) => (
+      <div style={{position: 'absolute', left: b.x * scale, top: b.y * scale, width: b.w * scale, height: b.h * scale, overflow: 'hidden'}}>
+        <Img src={staticFile(`social/${face!.file}`)} style={{position: 'absolute', left: -(b.sx + i * b.w) * scale, top: 0, width: face!.sw * scale, height: face!.sh * scale, maxWidth: 'none'}} />
+      </div>
+    );
+    const lid = blink(spec.who, frame);
+    return (
+      <>
+        <div style={{position: 'absolute', left: x + dx + mx - sw / 2, top: FEET_Y + my - sw * 0.1, width: sw, height: sw * 0.2, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(50,25,10,0.5) 0%, rgba(50,25,10,0.3) 45%, transparent 72%)', transform: `scale(${1 / (1 + lift / 130)})`, opacity: 1 / (1 + lift / 160)}} />
+        <div style={style}>
+          <Img src={staticFile(info.file)} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%'}} />
+          {face?.mouth && mouth >= 0 && patch(face.mouth, mouth)}
+          {face?.eyes && lid >= 0 && patch(face.eyes, lid)}
+        </div>
       </>
     );
   }

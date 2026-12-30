@@ -70,6 +70,24 @@ const Felucca: React.FC<{x: number; y: number; h: number; t: number; flip?: bool
   );
 };
 
+const Sky: React.FC<{t: number}> = ({t}) => (
+  <>
+    {Array.from({length: 4}, (_, i) => (
+      <Cloud key={`c${i}`} t={t} i={i} />
+    ))}
+    {Array.from({length: 6}, (_, i) => (
+      <Bird key={`b${i}`} t={t} i={i} />
+    ))}
+  </>
+);
+
+// just the sky, for streets and villages
+export const SkyLife: React.FC<{clock: number}> = ({clock}) => (
+  <div style={{position: 'absolute', left: 0, top: 0, width: 0, height: 0}}>
+    <Sky t={clock / FPS} />
+  </div>
+);
+
 export const NileLife: React.FC<{clock: number}> = ({clock}) => {
   const t = clock / FPS;
   return (
@@ -88,12 +106,7 @@ export const NileLife: React.FC<{clock: number}> = ({clock}) => {
       {/* one felucca sails slowly back and forth in a clear lane of the river (in front of the painted
           boats, behind the bank), so it never crosses Philae, the other boats or the sand */}
       <Felucca x={FEL_X0 + FEL_RUN * (0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / FEL_PERIOD))} y={845} h={115} t={t} flip={Math.sin((t * 2 * Math.PI) / FEL_PERIOD) < 0} />
-      {Array.from({length: 4}, (_, i) => (
-        <Cloud key={`c${i}`} t={t} i={i} />
-      ))}
-      {Array.from({length: 6}, (_, i) => (
-        <Bird key={`b${i}`} t={t} i={i} />
-      ))}
+      <Sky t={t} />
     </div>
   );
 };

@@ -23,7 +23,7 @@ const sticker = (w: number) =>
 
 // Thick outlined 3D text: an extruded outline layer behind, the fill on top
 // (an outline on the fill itself would cover the neighbouring Arabic letters).
-const Chunky: React.FC<{children: string; size: number; fill: string; font?: string; edge?: string; stroke?: number; depth?: number}> = ({children, size, fill, font = FONT_AR, edge = color('ink'), stroke = size * 0.17, depth = size * 0.09}) => {
+export const Chunky: React.FC<{children: string; size: number; fill: string; font?: string; edge?: string; stroke?: number; depth?: number}> = ({children, size, fill, font = FONT_AR, edge = color('ink'), stroke = size * 0.17, depth = size * 0.09}) => {
   const base: React.CSSProperties = {fontFamily: font, fontWeight: font === FONT_COPTIC ? 400 : 800, fontSize: size, lineHeight: 1.12, whiteSpace: 'nowrap'};
   // the outline is a ring of shadows (a text stroke gives Arabic letters spiky corners), repeated downwards for the 3D side
   const r = stroke / 2;

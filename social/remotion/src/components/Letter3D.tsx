@@ -48,7 +48,7 @@ const useFont = () => {
   return font;
 };
 
-const Env: React.FC = () => {
+export const Env: React.FC = () => {
   const {gl, scene} = useThree();
   useMemo(() => {
     const p = new THREE.PMREMGenerator(gl);
@@ -155,7 +155,7 @@ const Puffs: React.FC<{f: number; at: number; n: number; size: number}> = ({f, a
 };
 
 // f = frames since they opened: a look to one side, the other, then a blink, over and over
-const Eyes: React.FC<{r: number; f: number}> = ({r, f}) => {
+export const Eyes: React.FC<{r: number; f: number}> = ({r, f}) => {
   const c = f % 75;
   const lx = interpolate(c, [12, 16, 25, 29, 38, 41], [0, -0.9, -0.9, 0.9, 0.9, 0], clamp);
   const ly = interpolate(c, [12, 16, 38, 41], [0, 0.35, 0.35, 0], clamp);
