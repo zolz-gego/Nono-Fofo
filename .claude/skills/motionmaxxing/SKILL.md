@@ -9,9 +9,10 @@ description: Direct and build professional motion-graphics films (launch videos,
 docs, copy, commit and PR text) through the `humanizer` skill before showing it.
 Leave code, commands and exact values alone.
 
-**In this project:** tell the user and get a yes before anything that uses ElevenLabs or
-a paid API. For Nono & Fofo videos the project skills decide the look and the voices, so
-use this one only when the user asks for it.
+**In this project:** read "Which video skill to add" in
+[craft-tools.md](../social-media/references/craft-tools.md) first. Nono & Fofo's project
+skills decide the look, voices and format. Don't download this skill's extra tools or
+models, and get a yes from the user before using ElevenLabs or a paid API.
 
 *Early release: this skill is still getting better, and more is on the way. If something feels off, say so in your note.*
 

@@ -9,9 +9,10 @@ description: "Turn a raw talking-head recording into a finished 1080x1920 Short,
 docs, copy, commit and PR text) through the `humanizer` skill before showing it.
 Leave code, commands and exact values alone.
 
-**In this project:** tell the user and get a yes before anything that uses ElevenLabs or
-a paid API. For Nono & Fofo videos the project skills decide the look and the voices, so
-use this one only when the user asks for it.
+**In this project:** read "Which video skill to add" in
+[craft-tools.md](../social-media/references/craft-tools.md) first. Nono & Fofo's project
+skills decide the look, voices and format. Don't download this skill's extra tools or
+models, and get a yes from the user before using ElevenLabs or a paid API.
 
 Input: a raw talking-head recording. Output: `renders/<project>-vN.mp4` at 1080x1920 and 30 fps, a 720p copy in `renders/share/` small enough to send, and the `edit.md` that produced it.
 

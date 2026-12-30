@@ -9,9 +9,10 @@ description: "Turn any topic, article, codebase, or URL into a ~1-minute explain
 docs, copy, commit and PR text) through the `humanizer` skill before showing it.
 Leave code, commands and exact values alone.
 
-**In this project:** tell the user and get a yes before anything that uses ElevenLabs or
-a paid API. For Nono & Fofo videos the project skills decide the look and the voices, so
-use this one only when the user asks for it.
+**In this project:** read "Which video skill to add" in
+[craft-tools.md](../social-media/references/craft-tools.md) first. Nono & Fofo's project
+skills decide the look, voices and format. Don't download this skill's extra tools or
+models, and get a yes from the user before using ElevenLabs or a paid API.
 
 Input: a topic, article, codebase, or rough notes. Output: a single `renders/<slug>-vN.mp4` at 1920x1080 (`16:9`) and 30 fps (or `9:16` / `1:1` when requested), plus the `script.md`, `media/`, and `graphics/` files that produced it (pass `--share` to `render.py` only when a smaller 720p copy in `renders/share/` is requested).
 

@@ -49,8 +49,9 @@ The user's standing order for everything made with this skill:
 
 Read [craft-tools.md](references/craft-tools.md) at the start of every job. It covers `impeccable`
 (look and motion), `earshot` (sound and sync), the `gsap-*` skills (motion with several
-parts) and `cinetic-studio` (pace and cuts), and which of their advice to ignore. This
-skill's fixed decisions win.
+parts) and `cinetic-studio` (pace and cuts), and which of their advice to ignore. Its first
+table says when to add `motionmaxxing`, `video-short` or `video-explainer`. This skill's
+fixed decisions win.
 
 | Step | Use |
 |---|---|
