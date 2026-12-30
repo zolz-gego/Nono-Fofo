@@ -31,13 +31,40 @@ SnakesConfig _realConfig() => SnakesConfig.fromJson(
   ) as Map<String, dynamic>,
 );
 
-List<LetterQuestionTemplate> _realTemplates() {
+List<LetterQuestionTemplate> _realTemplates({int level = 1}) {
   final json = jsonDecode(
     File('assets/content/questions/letter_mcq.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   return [
     for (final q in json['questions'] as List)
-      LetterQuestionTemplate.fromJson(q as Map<String, dynamic>),
+      if ((q as Map<String, dynamic>)['level'] == level)
+        LetterQuestionTemplate.fromJson(q),
+  ];
+}
+
+/// The real letters of [level], from letters.json.
+List<CopticLetter> _realLetters(int level) {
+  final json = jsonDecode(
+    File('assets/content/letters.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final ids = [...(json['levels'] as Map<String, dynamic>)['$level'] as List];
+  return [
+    for (final l in json['letters'] as List)
+      if (ids.contains((l as Map<String, dynamic>)['id']))
+        CopticLetter(
+          id: l['id'] as String,
+          small: l['small'] as String,
+          capital: l['capital'] as String,
+          names: {
+            for (final e in (l['name'] as Map<String, dynamic>).entries)
+              e.key: e.value as String,
+          },
+          sounds: {
+            for (final e
+                in ((l['sounds'] ?? const {}) as Map<String, dynamic>).entries)
+              e.key: [...(e.value as List).cast<String>()],
+          },
+        ),
   ];
 }
 
@@ -116,7 +143,10 @@ void main() {
   group('letter questions', () {
     test('three different choices from the pool, the answer among them', () {
       final templates = _realTemplates();
-      expect(templates.map((t) => t.show).toSet(), LetterSide.values.toSet());
+      expect(templates.map((t) => t.show).toSet(), {
+        LetterSide.letter,
+        LetterSide.name,
+      });
       for (var seed = 0; seed < 100; seed++) {
         final q = LetterQuestion.make(
           templates: templates,
@@ -126,6 +156,80 @@ void main() {
         expect(q.choices, hasLength(3));
         expect(q.choices.toSet(), hasLength(3));
         expect(q.choices[q.answerIndex], q.answer);
+      }
+    });
+
+    test('Level 2 asks letter <-> sounds, never two that sound alike', () {
+      final templates = _realTemplates(level: 2);
+      final pool = _realLetters(2);
+      expect(pool, hasLength(31));
+      final shows = <LetterSide>{};
+      for (var seed = 0; seed < 300; seed++) {
+        final q = LetterQuestion.make(
+          templates: templates,
+          pool: pool,
+          random: Random(seed),
+        );
+        shows.add(q.show);
+        expect({q.show, q.pick}, containsAll([LetterSide.sound]));
+        expect(q.choices, hasLength(3));
+        expect(q.choices[q.answerIndex], q.answer);
+        for (final lang in const ['ar', 'en']) {
+          final looks = q.choices.map((l) => {...l.soundsIn(lang)});
+          for (final (i, a) in looks.indexed) {
+            expect(a, isNotEmpty);
+            for (final b in looks.skip(i + 1)) {
+              expect(a.length == b.length && a.containsAll(b), isFalse);
+            }
+          }
+        }
+      }
+      expect(shows, {LetterSide.letter, LetterSide.sound});
+    });
+
+    test('sound choices never show harakat', () {
+      const fatha = '\u064E';
+      final pool = [
+        const CopticLetter(
+          id: 'a',
+          small: 'a',
+          capital: 'A',
+          names: {'ar': 'الفا'},
+          sounds: {
+            'ar': [fatha, 'ا$fatha'],
+          },
+        ),
+        const CopticLetter(
+          id: 'h',
+          small: 'h',
+          capital: 'H',
+          names: {'ar': 'هوري'},
+          sounds: {
+            'ar': [fatha],
+          },
+        ),
+        for (final (id, sound) in const [('b', 'ب'), ('d', 'د'), ('z', 'ز')])
+          CopticLetter(
+            id: id,
+            small: id,
+            capital: id.toUpperCase(),
+            names: {'ar': id},
+            sounds: {
+              'ar': [sound],
+            },
+          ),
+      ];
+      expect(LetterQuestion.soundsOf(pool.first, 'ar'), 'ا');
+      for (var seed = 0; seed < 100; seed++) {
+        final q = LetterQuestion.make(
+          templates: _realTemplates(level: 2),
+          pool: pool,
+          random: Random(seed),
+        );
+        expect(q.choices.map((l) => l.id), isNot(contains('h')));
+        for (final l in q.choices) {
+          expect(LetterQuestion.soundsOf(l, 'ar'), isNot(contains(fatha)));
+        }
       }
     });
 

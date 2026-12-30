@@ -73,13 +73,16 @@ abstract final class AppRoutes {
   static const monasteryPlay = '/level1/monastery/play';
 
   /// The level's challenge: pick a challenge game.
-  static const challenge = '/level1/challenge';
+  static String challenge(GameLevel level) =>
+      '${AppRoutes.level(level)}/challenge';
 
   /// Snakes & Ladders by the Pyramids.
-  static const challengeSnakes = '/level1/challenge/snakes';
+  static String challengeSnakes(GameLevel level) =>
+      '${challenge(level)}/snakes';
 
   /// Nono & Fofo Adventure, the side-scroller.
-  static const challengeAdventure = '/level1/challenge/adventure';
+  static String challengeAdventure(GameLevel level) =>
+      '${challenge(level)}/adventure';
 
   /// Magic basket (Level 2, sounds): pick a letter, then catch its sounds
   /// (extra: [LetterHuntArgs]).
@@ -263,21 +266,24 @@ final GoRouter appRouter = GoRouter(
       AppRoutes.monastery,
       (context, extra) => MonasteryPage(args: extra),
     ),
-    _withPlayer(
-      GameLevel.one,
-      AppRoutes.challenge,
-      (context, setup) => ChallengePickerPage(setup: setup),
-    ),
-    _withPlayer(
-      GameLevel.one,
-      AppRoutes.challengeSnakes,
-      (context, setup) => SnakesPage(setup: setup),
-    ),
-    _withPlayer(
-      GameLevel.one,
-      AppRoutes.challengeAdventure,
-      (context, setup) => AdventurePage(setup: setup),
-    ),
+    // Each level ends with the same challenges, asking its own questions.
+    for (final level in const [GameLevel.one, GameLevel.two]) ...[
+      _withPlayer(
+        level,
+        AppRoutes.challenge(level),
+        (context, setup) => ChallengePickerPage(setup: setup),
+      ),
+      _withPlayer(
+        level,
+        AppRoutes.challengeSnakes(level),
+        (context, setup) => SnakesPage(setup: setup),
+      ),
+      _withPlayer(
+        level,
+        AppRoutes.challengeAdventure(level),
+        (context, setup) => AdventurePage(setup: setup),
+      ),
+    ],
   ],
 );
 

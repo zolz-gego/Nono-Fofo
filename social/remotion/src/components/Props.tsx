@@ -1,10 +1,15 @@
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import React from 'react';
 import {Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {images} from '../generated/data';
+import {characters, images} from '../generated/data';
 import {ICONS} from '../icons';
 import {color, FONT_AR, FONT_COPTIC, FONT_EN} from '../theme';
 import type {PropSpec} from '../types';
+import {Lanterns, SkyWords} from './LivingProps';
+import {Dim, Festoon, Oo, Quiz} from './PartyProps';
+import {Firework, Football, Impact, Omegas} from './FestivalProps';
+import {Letter3D} from './Letter3D';
+import {Fireworks3D, Oo3D, SkyWords3D, SolidLetter} from './Solid';
 import {Alarm, Box, Bubble, Picture, Screen, Title} from './TeaserProps';
 
 // Motion-graphics props for story scenes. Every time is in seconds from the
@@ -54,7 +59,7 @@ const Starburst: React.FC<{size: number; fill: string}> = ({size, fill}) => {
 
 // ---------------------------------------------------------------- Grandpa's golden book
 
-const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, openAt, burstAt, letterInAt, letterFrom = [540, 420], letter = 'A', found, only}) => {
+const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, dropAt, openAt, burstAt, letterInAt, letterFrom = [540, 420], letter = 'A', found, only, outAt}) => {
   const W = 640 * size;
   const H = 400 * size;
   // closed cover flips away, then the open book unfolds
@@ -66,9 +71,13 @@ const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, openAt, 
   const hit = burst ? Math.sin(Math.min(1, b / 0.35) * Math.PI) : 0;
   const glow = 0.55 + 0.25 * Math.sin(t * 5) + (burst ? interpolate(b, [0, 0.15, 0.8], [0, 1.2, 0], clamp) : 0);
   const li = since(t, letterInAt);
+  // dropAt: falls from the sky and lands with a bounce
+  if (dropAt !== undefined && t < dropAt) return null;
+  if (outAt !== undefined && t > outAt + 0.5) return null;
+  const dropY = (dropAt === undefined ? 0 : (1 - sp(t - dropAt, fps, 9, 110)) * -1400) - (outAt !== undefined && t > outAt ? Math.pow((t - outAt) / 0.5, 2) * 1500 : 0);
 
   return (
-    <div style={{position: 'absolute', left: x, top: y, width: 0, height: 0}}>
+    <div style={{position: 'absolute', left: x, top: y + dropY, width: 0, height: 0}}>
       {/* glow + slowly turning rays */}
       <div
         style={{
@@ -160,18 +169,21 @@ const Book: React.FC<P<'book'>> = ({t, fps, x = 540, y = 860, size = 1, openAt, 
               >
                 {Array.from({length: 9}, (_, i) => {
                   const key = KEYS[(i + side * 9) % KEYS.length];
+                  // letters found earlier sit big on the left page, side by side in the middle row
+                  const foundKeys = found ? found.split('') : [];
+                  const slots = foundKeys.length === 1 ? [4] : foundKeys.length === 2 ? [3, 5] : foundKeys.length === 3 ? [3, 4, 5] : [1, 3, 5, 7, 4, 0, 2, 6, 8];
+                  const slot = side === 0 ? slots.indexOf(i) : -1;
                   // page letters vanish when they burst out; one comes back with letterIn
                   const back = side === 1 && i === 4 && li >= 0.55;
-                  // letters found earlier sit big on the page already
-                  const had = side === 0 && i === 4 && !!found;
+                  const had = slot >= 0 && slot < foundKeys.length;
                   const gone = burst && !back && !had;
                   // only: a clean page with just the letters found so far
                   if (only && !back && !had) return <div key={i} />;
                   return (
                     <GoldLetter
                       key={i}
-                      k={back ? letter : had ? found! : key}
-                      size={(back || had ? 110 : 70) * size}
+                      k={back ? letter : had ? foundKeys[slot] : key}
+                      size={(back ? 110 : had ? (foundKeys.length > 1 ? 95 : 110) : 70) * size}
                       style={{opacity: gone ? 0.08 : 1, transform: back ? `scale(${sp(li - 0.55, fps, 8, 200)})` : undefined}}
                     />
                   );
@@ -329,7 +341,8 @@ const Pyramid: React.FC<{size: number}> = ({size}) => (
   </svg>
 );
 
-const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, soundEn, start = 'float', at = 0, pyramidAt, letterAt, cardAt, pulseAt, soundAt, outAt}) => {
+const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, soundEn, start = 'float', at = 0, pyramidAt, letterAt, cardAt, pulseAt, soundAt, outAt, solid}) => {
+  if (start === 'float' && t < at - 0.05) return null;
   // float: drops in from the top and sways
   const drop = start === 'float' ? sp(t - at, fps, 10, 70) : 1;
   // pyramid weight: 1 = pyramid showing
@@ -413,7 +426,7 @@ const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, s
           {tile(1, smallIn)}
           {smallIn > 0 && (
             <div style={{position: 'absolute', left: tiles[1].x, top: tileY, width: TILE, height: TILE, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${smallIn * (1 + pulse * 0.18)})`}}>
-              <GoldLetter k={small} size={200} />
+              {solid ? <SolidLetter k={small} x={117} y={117} size={168} ry={Math.sin(t * 2 + 1) * 0.4 + (pk >= 0 ? Math.PI * 2 * (1 - Math.pow(1 - Math.min(1, pk / 0.9), 3)) : 0)} rx={-0.08} /> : <GoldLetter k={small} size={200} />}
             </div>
           )}
         </div>
@@ -428,11 +441,11 @@ const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, s
         })}
       {/* the sound chip: ا = a */}
       {chip > 0 && sound && (
-        <div style={{position: 'absolute', left: 540 - 230, top: C.y + C.h + 34, width: 460, height: 140, borderRadius: 70, background: color('leafGreen'), border: `9px solid ${color('cocoa')}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, color: 'white', transform: `scale(${chip}) rotate(${2 * chip}deg)`}}>
+        <div style={{position: 'absolute', left: 540 - (sound.length > 2 ? 330 : 230), top: C.y + C.h + 34, width: sound.length > 2 ? 660 : 460, height: 140, borderRadius: 70, background: color('leafGreen'), border: `9px solid ${color('cocoa')}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, color: 'white', transform: `scale(${chip}) rotate(${2 * chip}deg)`}}>
           <span style={{fontSize: 60}}>
             <FontAwesomeIcon icon={ICONS.sound} />
           </span>
-          <span dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: 120, lineHeight: 1}}>
+          <span dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: sound.length > 2 ? 88 : 120, lineHeight: 1, whiteSpace: 'nowrap'}}>
             {sound}
           </span>
           <span style={{fontFamily: FONT_EN, fontWeight: 800, fontSize: 72, lineHeight: 1, color: color('cream')}}>= {soundEn}</span>
@@ -442,7 +455,7 @@ const Letter: React.FC<P<'letter'>> = ({t, fps, capital, small, ar, en, sound, s
       <div style={{position: 'absolute', left: cx - 300, top: cy - 300, width: 600, height: 600, borderRadius: '50%', background: `radial-gradient(circle, ${GLOW} 0%, transparent 65%)`, opacity: (1 - cardIn) * (0.7 + 0.3 * Math.sin(t * 5))}} />
       {/* the capital letter (floats, then sits in its tile) */}
       <div style={{position: 'absolute', left: cx - size / 2, top: cy - size / 2, width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 1 - pyr, transform: `rotate(${sway}deg) scale(${1 - melt * 0.4}, ${1 + melt * 0.3})`}}>
-        <GoldLetter k={capital} size={size} />
+        {solid ? <SolidLetter k={capital} x={size / 2} y={size / 2} size={size * 0.84} ry={Math.sin(t * 2) * 0.4 + Math.PI * 2 * cardIn} rx={-0.08} /> : <GoldLetter k={capital} size={size} />}
       </div>
       {/* Nono's pyramid */}
       {pyr > 0 && (
@@ -804,6 +817,56 @@ const Compare: React.FC<P<'compare'>> = ({t, fps, at, k, latin, y = 470, outAt})
   );
 };
 
+// Two Iotas slide together, a line joins them into the letter (`k`, e.g. Ita),
+// then a small Arabic sound letter grows into a big one ("a big ي").
+const TwoIotas: React.FC<P<'twoIotas'>> = ({t, fps, at, joinAt, soundAt, outAt, k = '#', iota = 'I', sound = 'ي', y = 330}) => {
+  const out = outAt !== undefined ? interpolate(t - outAt, [0, 0.25], [1, 0], clamp) : 1;
+  const a = sp(t - at, fps, 10, 170) * out;
+  if (a <= 0) return null;
+  const W = 760;
+  const H = 520;
+  const slide = interpolate(t - at, [0.35, 0.9], [150, 0], {...clamp, easing: (v) => 1 - (1 - v) ** 3});
+  const draw = interpolate(t - joinAt, [0, 0.45], [0, 1], clamp);
+  const morph = interpolate(t - joinAt, [0.55, 0.85], [0, 1], clamp);
+  const pop = sp(t - joinAt - 0.55, fps, 8, 220);
+  const s1 = sp(t - soundAt, fps, 10, 200);
+  const grow = sp(t - soundAt - 0.55, fps, 8, 160);
+  const legX = 205 + slide;
+  const iotaLeg = (left: boolean) => (
+    <div style={{position: 'absolute', top: 40, width: 220, textAlign: 'center', left: left ? W / 2 - legX - 110 : W / 2 + legX - 110, opacity: 1 - morph}}>
+      <GoldLetter k={iota} size={360} />
+      <div style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: 44, color: 'white', marginTop: -10, textShadow: `0 4px 0 ${color('cocoa')}`}}>يوتا</div>
+    </div>
+  );
+  const big = 64 + grow * 120;
+  return (
+    <div style={{position: 'absolute', left: 540 - W / 2, top: y, width: W, height: H + 330, transform: `scale(${a})`}}>
+      <div style={{position: 'absolute', inset: 0, height: H, borderRadius: 60, background: `radial-gradient(circle at 50% 40%, ${color('slateTeal')}, ${color('deepTeal')})`, border: `10px solid ${color('cocoa')}`, boxShadow: `0 14px 0 ${color('cocoa')}`}} />
+      {iotaLeg(true)}
+      {iotaLeg(false)}
+      <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: 1 - morph}}>
+        <line x1={W / 2 - legX + 20} y1={H * 0.4} x2={W / 2 - legX + 20 + (2 * legX - 40) * draw} y2={H * 0.4} stroke={color('cocoa')} strokeWidth={40} strokeLinecap="round" opacity={draw > 0 ? 1 : 0} />
+        <line x1={W / 2 - legX + 20} y1={H * 0.4} x2={W / 2 - legX + 20 + (2 * legX - 40) * draw} y2={H * 0.4} stroke={color('coral')} strokeWidth={26} strokeLinecap="round" opacity={draw > 0 ? 1 : 0} />
+      </svg>
+      {morph > 0 && (
+        <div style={{position: 'absolute', left: 0, top: 30, width: W, display: 'flex', justifyContent: 'center', opacity: morph, transform: `scale(${0.8 + 0.2 * pop})`}}>
+          <GoldLetter k={k} size={420} />
+        </div>
+      )}
+      {s1 > 0 && (
+        <div style={{position: 'absolute', left: 0, top: H + 40, width: W, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 30, transform: `scale(${s1})`}}>
+          <div style={{minWidth: 150, height: 150 + grow * 110, padding: '0 34px', borderRadius: 44, background: color('coral'), border: `8px solid ${color('cocoa')}`, boxShadow: `0 10px 0 ${color('cocoa')}`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <div dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: big, lineHeight: 1, color: 'white', textShadow: `0 6px 0 ${color('cocoa')}`}}>{sound}</div>
+          </div>
+          {grow > 0.05 && (
+            <div dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: 70, color: 'white', textShadow: `0 6px 0 ${color('cocoa')}`, opacity: grow}}>كبيرة!</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const CONFETTI = ['coral', 'sunYellow', 'leafGreen', 'mistBlue', 'letterGold', 'white'];
 const Confetti: React.FC<P<'confetti'>> = ({t, at, count = 70}) => {
   const k = t - at;
@@ -821,6 +884,108 @@ const Confetti: React.FC<P<'confetti'>> = ({t, at, count = 70}) => {
         return <div key={i} style={{position: 'absolute', left: x, top: y, width: 22 + r('w') * 16, height: 12 + r('h') * 10, borderRadius: 4, background: color(CONFETTI[i % CONFETTI.length]), transform: `rotate(${k * (300 + r('rot') * 600)}deg) scaleY(${Math.cos(k * 12 + i)})`}} />;
       })}
     </>
+  );
+};
+
+// ---------------------------------------------------------------- sand (digging spray, sand pyramid)
+
+const SAND = ['pyramidDune', 'pyramidShade', 'sunYellow'];
+const Sand: React.FC<P<'sand'>> = ({t, at, x, y, until, dir = 'up', burst, fall}) => {
+  const end = burst ? at + 0.05 : (until ?? at + 1);
+  if (fall) {
+    // grains thrown up come raining down onto (x, y)
+    return (
+      <>
+        {Array.from({length: 70}, (_, i) => {
+          const r = (n: string) => random(`fall-${at}-${i}-${n}`);
+          const k = t - (at + (i / 70) * (end - at));
+          if (k < 0 || k > 0.6) return null;
+          const px = x + (r('x') - 0.5) * 170 + (r('d') - 0.5) * 60 * k;
+          const py = y - 320 + 1800 * k * k + r('y') * 40;
+          const s = 9 + r('w') * 14;
+          return <div key={i} style={{position: 'absolute', left: px - s / 2, top: py - s / 2, width: s, height: s, borderRadius: '45%', background: color(SAND[i % SAND.length]), border: `2px solid ${color('cocoa')}`, opacity: k > 0.45 ? (0.6 - k) / 0.15 : 1}} />;
+        })}
+      </>
+    );
+  }
+  return (
+    <>
+      {Array.from({length: burst ? 60 : 90}, (_, i) => {
+        const r = (n: string) => random(`sand-${at}-${i}-${n}`);
+        const born = burst ? at : at + (i / 90) * (end - at);
+        const k = t - born;
+        if (k < 0 || k > 0.9) return null;
+        const side = dir === 'left' ? -1 : dir === 'right' ? 1 : r('s') < 0.5 ? -1 : 1;
+        const vx = side * (burst ? 200 + r('vx') * 700 : 150 + r('vx') * 450);
+        const vy = -(burst ? 500 + r('vy') * 900 : 700 + r('vy') * 700);
+        const px = x + vx * k;
+        const py = y + vy * k + 2200 * k * k;
+        const s = 10 + r('w') * 16;
+        return <div key={i} style={{position: 'absolute', left: px - s / 2, top: py - s / 2, width: s, height: s, borderRadius: '45%', background: color(SAND[i % SAND.length]), border: `2px solid ${color('cocoa')}`, opacity: 1 - k / 0.9}} />;
+      })}
+    </>
+  );
+};
+
+const SandPile: React.FC<P<'sandpile'>> = ({t, fps, x, y, size = 360, grow, peekAt, glowAt, k = 'I', outAt}) => {
+  // each `grow` time adds a step of height (a sand pat); no times = already built
+  const steps = grow?.length ? grow.reduce((h, g) => h + sp(t - g, fps, 8, 220) / grow.length, 0) : 1;
+  if (steps <= 0.01) return null;
+  const glow = glowAt !== undefined ? interpolate(t - glowAt, [0, 0.4], [0, 1], clamp) : 0;
+  const pulse = 0.75 + Math.sin(t * 8) * 0.25;
+  const pop = outAt !== undefined ? sp(t - outAt, fps, 9, 170) : 0;
+  const h = size * 0.8 * steps;
+  // after popping out it hands over (e.g. to a `runner` flying to a hand)
+  const popFade = outAt !== undefined ? interpolate(t - outAt, [0.45, 0.6], [1, 0], clamp) : 1;
+  // the letter's top sticking out of the sand by the peak, with a glint now and then
+  const peek = peekAt !== undefined && t >= peekAt && pop <= 0.02 ? Math.min(1, (t - peekAt) / 0.3) : 0;
+  const glint = Math.max(0, Math.sin(t * 4.5)) ** 8;
+  return (
+    <div style={{position: 'absolute', left: x - size / 2, top: y - h, width: size, height: h}}>
+      {peek > 0 && (
+        <>
+          <GoldLetter k={k} size={size * 0.4} style={{position: 'absolute', left: size * 0.42, top: -size * 0.2 + (1 - peek) * size * 0.2, transform: 'rotate(14deg)'}} />
+          <svg width={60} height={60} viewBox="-30 -30 60 60" style={{position: 'absolute', left: size * 0.52 - 30, top: -size * 0.18 - 30, transform: `scale(${glint})`}}>
+            <path d="M0 -28 L6 -6 L28 0 L6 6 L0 28 L-6 6 L-28 0 L-6 -6 Z" fill="white" stroke={color('sunYellow')} strokeWidth={3} />
+          </svg>
+        </>
+      )}
+      {glow > 0 && <div style={{position: 'absolute', left: size * 0.1, top: -size * 0.15, width: size * 0.8, height: h + size * 0.2, borderRadius: '50%', background: `radial-gradient(circle, ${GLOW} 0%, transparent 65%)`, opacity: glow * pulse}} />}
+      <svg width={size} height={h} viewBox="0 0 100 80" preserveAspectRatio="none" style={{position: 'absolute', left: 0, top: 0}}>
+        <path d="M2,79 Q8,74 14,64 L46,6 Q50,0 54,6 L86,64 Q92,74 98,79 Z" fill={color('pyramidDune')} stroke={color('cocoa')} strokeWidth={3} strokeLinejoin="round" />
+        <path d="M50,3 L86,64 Q92,74 98,79 L64,79 Z" fill={color('pyramidShade')} />
+        {[[30, 40], [55, 58], [40, 70], [62, 34]].map(([cx, cy]) => (
+          <circle key={`${cx}`} cx={cx} cy={cy} r={1.6} fill={color('cocoa')} opacity={0.35} />
+        ))}
+      </svg>
+      {glow > 0 && popFade > 0 && <GoldLetter k={k} size={size * 0.42} style={{position: 'absolute', left: size * 0.3, top: h * 0.4 - pop * size * 0.9, opacity: (peekAt !== undefined ? pop : Math.max(glow * 0.5, pop)) * popFade, transform: `scale(${1 + pop * 0.5}) rotate(${pop * -10}deg)`}} />}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- speech bubble (kids-magazine style, on screen)
+
+const Speech: React.FC<P<'speech'>> = ({t, fps, ar, en, at, outAt, x = 540, y = 190, width = 900, height, size = 70, tailTo, tailX}) => {
+  const out = outAt !== undefined ? interpolate(t - outAt, [0, 0.2], [1, 0], clamp) : 1;
+  const p = sp(t - at, fps, 10, 190) * out;
+  if (p <= 0.01) return null;
+  const [tx, ty] = tailTo;
+  const H = height ?? (en ? 230 : 160);
+  const bottom = y + H;
+  const bx = Math.min(x + width / 2 - 110, Math.max(x - width / 2 + 110, tailX ?? tx));
+  const wob = Math.sin(t * 3) * 1.2;
+  return (
+    <div style={{position: 'absolute', inset: 0, transform: `scale(${0.6 + 0.4 * p}) rotate(${wob}deg)`, transformOrigin: `${bx}px ${bottom}px`, opacity: Math.min(1, p * 1.5)}}>
+      <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+        <polygon points={`${bx - 46},${bottom - 20} ${bx + 46},${bottom - 20} ${tx},${ty}`} fill="white" stroke={color('cocoa')} strokeWidth={9} strokeLinejoin="round" />
+      </svg>
+      <div style={{position: 'absolute', left: x - width / 2, top: y, width, height: H, boxSizing: 'border-box', background: 'white', border: `9px solid ${color('cocoa')}`, borderRadius: 70, boxShadow: `0 12px 0 ${color('cocoa')}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 40px'}}>
+        <div dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: size, lineHeight: 1.15, color: color('deepTeal'), textAlign: 'center'}}>{ar}</div>
+        {en && <div style={{fontFamily: FONT_EN, fontWeight: 800, fontSize: Math.round(size * 0.55), lineHeight: 1.1, color: color('coral'), textAlign: 'center'}}>{en}</div>}
+      </div>
+      {/* hide the tail's outline where it meets the bubble */}
+      <div style={{position: 'absolute', left: bx - 37, top: bottom - 16, width: 74, height: 14, background: 'white'}} />
+    </div>
   );
 };
 
@@ -863,13 +1028,381 @@ const Banner: React.FC<P<'banner'>> = ({t, fps, at, ar, en, y = 250, outAt}) => 
   );
 };
 
+// ---------------------------------------------------------------- magic swirl (دوامة): an electric-blue 3D tunnel
+
+// Neon rings and spiral arms rush out of a white-hot centre towards the camera,
+// with light streaks flying past, so it feels like flying down a glowing tunnel.
+const Vortex: React.FC<P<'vortex'>> = ({t, fps, at, outAt, x = 540, y = 900, size = 760, full, to}) => {
+  if (t < at) return null;
+  const open = full ? 1 : sp(t - at, fps, 14, 90);
+  const close = outAt !== undefined ? interpolate(t - outAt, [0, 0.35], [1, 0], clamp) : 1;
+  // full screen, then (to) it shrinks and slides away
+  const m = full && to ? interpolate(t - to.at, [0, to.dur ?? 0.8], [0, 1], clamp) : 0;
+  const me = m < 0.5 ? 2 * m * m : 1 - Math.pow(-2 * m + 2, 2) / 2;
+  const R = (full ? 1250 + ((to?.size ?? 0) / 2 - 1250) * me : size / 2) * open * close;
+  const cx = full ? 540 + ((to?.x ?? 540) - 540) * me : x;
+  const cy = full ? 960 + ((to?.y ?? 960) - 960) * me : y;
+  if (R < 2) return null;
+  const k = t - at;
+  const speed = full ? 0.9 : 0.55; // rings per second towards the camera
+  const RINGS = 18;
+  const ring = (i: number) => {
+    const d = (i / RINGS + k * speed) % 1; // 0 = deep in the tunnel, 1 = at the camera
+    const r = R * Math.pow(d, 2.1);
+    const tw = d * 220 + k * 140; // the tunnel twists as it comes closer
+    const pts: string[] = [];
+    for (let j = 0; j <= 72; j++) {
+      const a = (j / 72) * Math.PI * 2;
+      const rr = r * (1 + 0.07 * Math.sin(6 * a + (tw * Math.PI) / 180));
+      pts.push(`${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`);
+    }
+    const w = 2 + 22 * d * d;
+    const o = Math.min(1, d * 3) * (full ? 1 : 1 - Math.pow(d, 6));
+    return {pts: pts.join(' '), w, o, hue: i % 3};
+  };
+  const ARMS = 5;
+  const arm = (n: number) => {
+    const pts: string[] = [];
+    for (let j = 0; j <= 48; j++) {
+      const f = j / 48;
+      const r = R * Math.pow(f, 1.6);
+      const a = ((n * 360) / ARMS + f * 320 - k * 200) * (Math.PI / 180);
+      pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  };
+  const NEON = ['#00E5FF', '#2F7BFF', '#9FD8FF'];
+  const rings = Array.from({length: RINGS}, (_, i) => ring(i)).sort((p, q) => p.w - q.w);
+  return (
+    <div style={{position: 'absolute', left: cx, top: cy, width: 0, height: 0}}>
+      {/* see-through: only a soft white glow in the middle (the scene shows behind the rings) */}
+      <div style={{position: 'absolute', left: -R, top: -R, width: R * 2, height: R * 2, borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(220,248,255,0.7) 6%, rgba(160,225,255,0.28) 18%, rgba(120,200,255,0.1) 38%, rgba(255,255,255,0) 62%)'}} />
+      <svg width={R * 2} height={R * 2} style={{position: 'absolute', left: -R, top: -R, overflow: 'visible'}}>
+        <g transform={`translate(${R} ${R})`}>
+          {/* spiral arms (soft glow + bright core) */}
+          {Array.from({length: ARMS}, (_, n) => (
+            <g key={`a${n}`}>
+              <polyline points={arm(n)} fill="none" stroke="#2F7BFF" strokeWidth={Math.max(8, R * 0.07)} strokeLinecap="round" opacity={0.35} />
+              <polyline points={arm(n)} fill="none" stroke="#7FE9FF" strokeWidth={Math.max(3, R * 0.018)} strokeLinecap="round" opacity={0.85} />
+            </g>
+          ))}
+          {/* tunnel rings rushing towards the camera */}
+          {rings.map((g, i) => (
+            <g key={`r${i}`} opacity={g.o}>
+              <polygon points={g.pts} fill="none" stroke={NEON[g.hue]} strokeWidth={g.w * 2.6} opacity={0.22} strokeLinejoin="round" />
+              <polygon points={g.pts} fill="none" stroke={g.hue === 2 ? '#FFFFFF' : NEON[g.hue]} strokeWidth={g.w} opacity={0.9} strokeLinejoin="round" />
+            </g>
+          ))}
+        </g>
+      </svg>
+      {/* light streaks flying past */}
+      {Array.from({length: full ? 34 : 16}, (_, i) => {
+        const q = (k * (full ? 1.4 : 1) + random(`vs${i}`)) % 1;
+        const a = random(`va${i}`) * Math.PI * 2;
+        const r0 = R * 0.08 + R * Math.pow(q, 2) * 1.1;
+        const len = 20 + R * 0.35 * q * q;
+        return (
+          <div key={i} style={{position: 'absolute', left: Math.cos(a) * r0, top: Math.sin(a) * r0, width: len, height: Math.max(2, 7 * q),
+            borderRadius: 4, background: i % 4 ? '#BFF6FF' : 'white', opacity: Math.min(1, q * 3) * 0.9, transformOrigin: '0 50%', transform: `rotate(${(a * 180) / Math.PI}deg)`,
+            boxShadow: '0 0 12px #29B6FF'}} />
+        );
+      })}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- a dropped gold letter (falls, tumbles, rests and glows)
+
+const Drop: React.FC<P<'drop'>> = ({t, k, size = 200, outAt, path, solid, eyesAt}) => {
+  if (!path.length || t < path[0].at) return null;
+  const out = outAt !== undefined ? interpolate(t - outAt, [0, 0.2], [1, 0], clamp) : 1;
+  if (out <= 0) return null;
+  let i = path.length - 1;
+  for (let j = 0; j < path.length - 1; j++) if (t < path[j + 1].at) { i = j; break; }
+  const a = path[i];
+  const b = path[Math.min(i + 1, path.length - 1)];
+  const p = b === a ? 1 : Math.min(1, (t - a.at) / (b.at - a.at));
+  const x = a.x + (b.x - a.x) * p;
+  const y = a.y + (b.y - a.y) * p - Math.sin(p * Math.PI) * (b.hop ?? 0);
+  const resting = b === a || (i === path.length - 2 && p >= 1);
+  // spins while it tumbles, settles upright
+  const still = a.x === b.x && a.y === b.y && !b.hop; // waiting in place (e.g. held in hands)
+  const spin = resting || still ? 0 : (b.x < a.x ? -1 : 1) * p * 360 * (b.hop ? 1 : 0.5);
+  const rest = resting ? t - path[path.length - 1].at : 0;
+  const glow = resting ? 0.6 + 0.4 * Math.sin(rest * 6) : 0.4;
+  const bob = resting ? Math.sin(rest * 3) * 8 : 0;
+  return (
+    <div style={{position: 'absolute', left: x, top: y + bob, width: 0, height: 0, transform: `scale(${out})`}}>
+      <div style={{position: 'absolute', left: -size * 1.1, top: -size * 1.1, width: size * 2.2, height: size * 2.2, borderRadius: '50%', background: `radial-gradient(circle, ${GLOW} 0%, transparent 62%)`, opacity: glow}} />
+      {solid ? (
+        // tumbles as it falls, turns to look around while it is held
+        <SolidLetter k={k} size={size} sharp={1.8} rz={resting || still ? Math.sin(t * 5) * 0.05 : (-spin * Math.PI) / 180 / 3} ry={still ? Math.sin(t * 2.2) * 0.32 : resting ? 0 : p * Math.PI * 2} rx={-0.06}
+          eyes={eyesAt === undefined || t < eyesAt ? 0 : sp(t - eyesAt, 30, 9, 220)} eyesFrame={eyesAt === undefined ? 0 : (t - eyesAt) * 30} />
+      ) : (
+      <div style={{position: 'absolute', left: -size / 2, top: -size / 2, width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `rotate(${spin}deg)`}}>
+        <GoldLetter k={k} size={size} style={{textShadow: [...Array.from({length: 12}, (_, n) => `${Math.cos((n / 12) * Math.PI * 2) * 6}px ${Math.sin((n / 12) * Math.PI * 2) * 6}px 0 white`), `0 0 ${size * 0.15}px ${GLOW}`].join(', ')}} />
+      </div>
+      )}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- trip across Egypt (map + travelling swirl)
+
+// world px of a place: Giza is (0, 0); 330 px per degree east, 365 px per degree south
+const MX = (lon: number) => (lon - 31.13) * 330;
+const MY = (lat: number) => (29.98 - lat) * 365;
+const M = ([lon, lat]: [number, number]) => `${MX(lon).toFixed(0)},${MY(lat).toFixed(0)}`;
+const LAND: [number, number][] = [
+  [24.2, 31.6], [25.2, 31.6], [27.2, 31.4], [29.0, 30.95], [29.9, 31.22], [30.4, 31.5], [31.0, 31.6], [31.9, 31.52], [32.3, 31.28], [33.2, 31.12], [34.2, 31.32],
+  [34.9, 29.5], [34.6, 28.6], [34.27, 27.75], [33.75, 28.2], [33.2, 28.9], [32.75, 29.6], [32.55, 29.95],
+  [32.35, 29.6], [32.7, 28.95], [33.3, 28.1], [33.85, 27.2], [34.3, 26.1], [35.0, 24.9], [35.6, 23.9], [36.0, 22.6], [36.9, 21.6], [37.5, 18.0], [24.2, 18.0],
+];
+const NILE_PATH: [number, number][] = [
+  [32.88, 23.2], [32.9, 24.09], [32.95, 24.6], [32.87, 25.2], [32.62, 25.7], [32.72, 26.15], [32.25, 26.05], [31.7, 26.55], [31.18, 27.18],
+  [30.75, 28.1], [31.1, 29.07], [31.22, 30.05], [31.1, 30.25],
+];
+const DELTA_ARMS: [number, number][][] = [[[31.1, 30.25], [30.75, 30.9], [30.4, 31.45]], [[31.1, 30.25], [31.4, 30.95], [31.82, 31.5]]];
+// the trip: from the pyramids, along the Nile, to Aswan
+const ROUTE: [number, number][] = [[31.0, 29.95], [31.1, 29.07], [30.75, 28.1], [31.18, 27.18], [31.7, 26.55], [32.25, 26.05], [32.72, 26.15], [32.62, 25.7], [32.87, 25.2], [32.95, 24.6], [32.85, 24.1]];
+const ROUTE_PX = ROUTE.map(([lon, lat]) => [MX(lon), MY(lat)] as [number, number]);
+const ROUTE_LEN = ROUTE_PX.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - ROUTE_PX[i][0], q[1] - ROUTE_PX[i][1]), 0);
+const routeAt = (p: number): [number, number] => {
+  let d = Math.max(0, Math.min(1, p)) * ROUTE_LEN;
+  for (let i = 1; i < ROUTE_PX.length; i++) {
+    const [ax, ay] = ROUTE_PX[i - 1];
+    const [bx, by] = ROUTE_PX[i];
+    const l = Math.hypot(bx - ax, by - ay);
+    if (d <= l) return [ax + ((bx - ax) * d) / l, ay + ((by - ay) * d) / l];
+    d -= l;
+  }
+  return ROUTE_PX[ROUTE_PX.length - 1];
+};
+
+const INK = '#5B4B3A';
+// little landmarks, drawn in the app's flat style (each fits a ~120 px box, base at 0,0)
+const Mark: React.FC<{kind: string}> = ({kind}) => {
+  const st = {stroke: INK, strokeWidth: 4, strokeLinejoin: 'round' as const};
+  switch (kind) {
+    case 'lighthouse':
+      return (
+        <g>
+          <path d="M-22 0 L-14 -92 L14 -92 L22 0 Z" fill="white" {...st} />
+          <path d="M-19.5 -30 L19.5 -30 L17 -52 L-17 -52 Z M-15.5 -72 L15.5 -72 L14.5 -84 L-14.5 -84 Z" fill="#FF7A5C" />
+          <rect x={-16} y={-112} width={32} height={20} fill="#FFC845" {...st} />
+          <path d="M-20 -112 L0 -130 L20 -112 Z" fill="#FF7A5C" {...st} />
+          <path d="M16 -102 L70 -122 L70 -82 Z" fill="#FFF4C2" opacity={0.7} />
+        </g>
+      );
+    case 'tower':
+      return (
+        <g>
+          <path d="M-12 0 L-7 -100 L7 -100 L12 0 Z" fill="#E9D8B4" {...st} />
+          <path d="M-16 -100 Q0 -126 16 -100 Z" fill="#6CC24A" {...st} />
+          <rect x={-2} y={-138} width={4} height={14} fill={INK} />
+          {[-80, -60, -40, -20].map((y) => <line key={y} x1={-9} y1={y} x2={9} y2={y} stroke={INK} strokeWidth={2} opacity={0.5} />)}
+        </g>
+      );
+    case 'pyramids':
+      return (
+        <g>
+          {[[-70, 56], [-28, 80], [22, 50]].map(([ox, w], j) => (
+            <g key={j}>
+              <polygon points={`${ox},0 ${ox + w / 2},${-w * 0.85} ${ox + w},0`} fill="#FFC845" {...st} />
+              <polygon points={`${ox + w / 2},${-w * 0.85} ${ox + w},0 ${ox + w * 0.62},0`} fill="#C99A55" />
+            </g>
+          ))}
+        </g>
+      );
+    case 'ship':
+      return (
+        <g>
+          <path d="M-50 -20 L50 -20 L38 0 L-38 0 Z" fill="#FF7A5C" {...st} />
+          <rect x={-30} y={-46} width={44} height={26} fill="white" {...st} />
+          <rect x={18} y={-56} width={14} height={36} fill="#FFC845" {...st} />
+          <circle cx={-18} cy={-33} r={4} fill="#4F7C82" />
+          <circle cx={0} cy={-33} r={4} fill="#4F7C82" />
+        </g>
+      );
+    case 'wheel':
+      return (
+        <g>
+          <circle cx={0} cy={-46} r={40} fill="none" stroke="#A0704A" strokeWidth={10} />
+          {[0, 45, 90, 135].map((a) => (
+            <line key={a} x1={-40 * Math.cos((a * Math.PI) / 180)} y1={-46 - 40 * Math.sin((a * Math.PI) / 180)} x2={40 * Math.cos((a * Math.PI) / 180)} y2={-46 + 40 * Math.sin((a * Math.PI) / 180)} stroke="#6E4A2F" strokeWidth={6} />
+          ))}
+          <circle cx={0} cy={-46} r={10} fill="#6E4A2F" />
+          <path d="M-56 0 L56 0" stroke="#6FC3D0" strokeWidth={10} strokeLinecap="round" />
+        </g>
+      );
+    case 'mountain':
+      return (
+        <g>
+          <polygon points="-62,0 -12,-92 38,0" fill="#C27C50" {...st} />
+          <polygon points="-2,0 34,-62 70,0" fill="#D5B27A" {...st} />
+          <polygon points="-24,-70 -12,-92 0,-70 -8,-66 -14,-74" fill="white" />
+        </g>
+      );
+    case 'fish':
+      return (
+        <g>
+          <ellipse cx={0} cy={-34} rx={36} ry={22} fill="#FFC845" {...st} />
+          <path d="M30 -34 L58 -54 L58 -14 Z" fill="#FF7A5C" {...st} />
+          <path d="M-8 -54 L-8 -14" stroke="#FF7A5C" strokeWidth={8} />
+          <circle cx={-20} cy={-38} r={5} fill={INK} />
+          <path d="M-60 0 Q-50 -26 -40 0 M44 0 Q52 -20 60 0" fill="#FF7A5C" stroke={INK} strokeWidth={3} />
+        </g>
+      );
+    case 'balloon':
+      return (
+        <g>
+          <path d="M0 -40 C-50 -60 -46 -132 0 -132 C46 -132 50 -60 0 -40 Z" fill="#FF7A5C" {...st} />
+          <path d="M0 -132 C-18 -110 -18 -60 0 -40 C18 -60 18 -110 0 -132" fill="#FFC845" />
+          <path d="M-10 -40 L-10 -22 M10 -40 L10 -22" stroke={INK} strokeWidth={3} />
+          <rect x={-14} y={-22} width={28} height={20} rx={4} fill="#A0704A" {...st} />
+        </g>
+      );
+    case 'temple':
+      return (
+        <g>
+          <path d="M-62 0 L-56 -86 L-14 -86 L-8 0 Z M8 0 L14 -86 L56 -86 L62 0 Z" fill="#E6C88E" {...st} />
+          <rect x={-10} y={-56} width={20} height={56} fill="#C99A55" {...st} />
+          {[-46, -32, 24, 38].map((x) => <line key={x} x1={x} y1={-70} x2={x + 6} y2={-24} stroke="#C99A55" strokeWidth={4} />)}
+          <path d="M-70 0 L70 0" stroke="#6FC3D0" strokeWidth={10} strokeLinecap="round" />
+        </g>
+      );
+    case 'palms':
+      return (
+        <g>
+          {[-26, 22].map((x, j) => (
+            <g key={j} transform={`translate(${x} 0) scale(${j ? 0.8 : 1})`}>
+              <path d="M0 0 Q6 -40 0 -80" stroke="#8A6B4E" strokeWidth={9} fill="none" />
+              <path d="M0 -80 Q-34 -92 -50 -66 M0 -80 Q34 -92 50 -66 M0 -80 Q-20 -112 -40 -110 M0 -80 Q20 -112 40 -110" stroke="#5E9E45" strokeWidth={12} fill="none" strokeLinecap="round" />
+            </g>
+          ))}
+        </g>
+      );
+    default:
+      return null;
+  }
+};
+const LANDMARKS: {at: [number, number]; kind: string; ar: string; en: string}[] = [
+  {at: [29.92, 31.2], kind: 'lighthouse', ar: 'الإسكندرية', en: 'Alexandria'},
+  {at: [32.3, 31.2], kind: 'ship', ar: 'بورسعيد', en: 'Port Said'},
+  {at: [31.55, 30.15], kind: 'tower', ar: 'القاهرة', en: 'Cairo'},
+  {at: [30.6, 29.95], kind: 'pyramids', ar: 'الجيزة', en: 'Giza'},
+  {at: [30.2, 29.3], kind: 'wheel', ar: 'الفيوم', en: 'Fayoum'},
+  {at: [33.9, 28.75], kind: 'mountain', ar: 'سيناء', en: 'Sinai'},
+  {at: [34.35, 27.05], kind: 'fish', ar: 'الغردقة', en: 'Hurghada'},
+  {at: [30.3, 25.6], kind: 'palms', ar: 'الوادي الجديد', en: 'New Valley'},
+  {at: [33.3, 25.85], kind: 'balloon', ar: 'الأقصر', en: 'Luxor'},
+  {at: [32.3, 24.05], kind: 'temple', ar: 'أسوان', en: 'Aswan'},
+];
+
+const Travel: React.FC<P<'travel'>> = ({t, fps, at, until, from, to, ease, intro, zoomAt}) => {
+  const k = interpolate(t, [at, until], [0, 1], clamp);
+  const e = ease === 'in' ? k * k : ease === 'out' ? 1 - (1 - k) * (1 - k) : k;
+  const prog = from + (to - from) * e;
+  const [vx, vy] = routeAt(prog);
+  // the camera keeps the swirl a little above the middle, so you see where it's heading
+  const FX = 540;
+  const FY = 760;
+  const introZ = intro ? interpolate(t - at, [0, 0.55], [2.4, 1], {...clamp, easing: (x) => 1 - Math.pow(1 - x, 3)}) : 1;
+  const dive = zoomAt !== undefined ? interpolate(t - zoomAt, [0, 0.6], [1, 2.6], {...clamp, easing: (x) => x * x}) : 1;
+  const z = introZ * dive;
+  const flash = intro ? interpolate(t - at, [0, 0.35], [1, 0], clamp) : 0;
+  const nono = characters.nono?.fall;
+  const fofo = characters.fofo?.surprised;
+  const spin = prog * 2200;
+  return (
+    <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, overflow: 'hidden', background: '#6FC3D0'}}>
+      <div style={{position: 'absolute', left: FX, top: FY, width: 0, height: 0, transform: `scale(${z}) translate(${-vx}px, ${-vy}px)`}}>
+        <svg width={10} height={10} style={{position: 'absolute', overflow: 'visible'}}>
+          {/* sea waves */}
+          {Array.from({length: 120}, (_, i) => {
+            const wx = -3000 + (i % 10) * 640 + (Math.floor(i / 10) % 2) * 320 + Math.sin(t * 1.5 + i) * 10;
+            const wy = -1200 + Math.floor(i / 10) * 520;
+            return <path key={i} d={`M${wx} ${wy} q15 -12 30 0 t30 0`} fill="none" stroke="white" strokeWidth={5} strokeLinecap="round" opacity={0.7} />;
+          })}
+          {/* land, with a soft shadow edge */}
+          <polygon points={LAND.map(M).join(' ')} fill="#D6B072" transform="translate(0 14)" />
+          <polygon points={LAND.map(M).join(' ')} fill="#EFDCAE" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+          {/* sand ripples */}
+          {Array.from({length: 140}, (_, i) => {
+            const rx = MX(25.5 + random(`rx${i}`) * 9);
+            const ry = MY(22.6 + random(`ry${i}`) * 8);
+            return <path key={i} d={`M${rx} ${ry} q20 -10 40 0`} fill="none" stroke="#D6B072" strokeWidth={5} strokeLinecap="round" />;
+          })}
+          {/* the green delta and the green strip along the Nile */}
+          <polygon points={[[31.1, 30.25], [30.2, 31.45], [30.6, 31.55], [31.4, 31.55], [32.0, 31.45]].map((q) => M(q as [number, number])).join(' ')} fill="#8CC66A" stroke="#6FAE52" strokeWidth={6} strokeLinejoin="round" />
+          <polyline points={NILE_PATH.map(M).join(' ')} fill="none" stroke="#8CC66A" strokeWidth={110} strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points={NILE_PATH.map(M).join(' ')} fill="none" stroke="#3FA7C0" strokeWidth={28} strokeLinecap="round" strokeLinejoin="round" />
+          {DELTA_ARMS.map((arm, i) => <polyline key={i} points={arm.map(M).join(' ')} fill="none" stroke="#3FA7C0" strokeWidth={20} strokeLinecap="round" />)}
+          {/* Lake Nasser */}
+          <path d={`M${M([32.88, 23.95])} C${M([33.15, 23.5])} ${M([32.6, 23.0])} ${M([32.4, 22.4])} C${M([32.0, 22.1])} ${M([32.5, 21.9])} ${M([32.9, 22.6])} C${M([33.3, 23.1])} ${M([33.2, 23.7])} ${M([32.88, 23.95])}`} fill="#3FA7C0" />
+          {/* Fayoum lake */}
+          <ellipse cx={MX(30.6)} cy={MY(29.45)} rx={50} ry={20} fill="#3FA7C0" />
+          {/* the trail left behind */}
+          <polyline points={Array.from({length: 40}, (_, i) => routeAt((prog * i) / 39)).map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="white" strokeWidth={8} strokeDasharray="4 22" strokeLinecap="round" opacity={0.9} />
+        </svg>
+        {/* landmarks with name tags */}
+        {LANDMARKS.map((lm, i) => {
+          const x = MX(lm.at[0]);
+          const y = MY(lm.at[1]);
+          const near = Math.hypot(x - vx, y - vy);
+          const pop = 1.35 * (1 + 0.25 * Math.max(0, 1 - near / 400));
+          return (
+            <div key={i} style={{position: 'absolute', left: x, top: y, width: 0, height: 0, transform: `scale(${pop})`}}>
+              <svg width={10} height={10} style={{position: 'absolute', overflow: 'visible'}}>
+                <ellipse cx={0} cy={2} rx={58} ry={10} fill="rgba(0,0,0,0.12)" />
+                <Mark kind={lm.kind} />
+              </svg>
+              <div style={{position: 'absolute', left: -110, top: 10, width: 220, textAlign: 'center'}}>
+                <div style={{display: 'inline-block', padding: '2px 16px 4px', borderRadius: 22, background: color('cream'), border: `4px solid ${INK}`, whiteSpace: 'nowrap'}}>
+                  <div dir="rtl" style={{fontFamily: FONT_AR, fontWeight: 800, fontSize: 30, lineHeight: 1.2, color: color('deepTeal')}}>{lm.ar}</div>
+                  <div style={{fontFamily: FONT_EN, fontWeight: 800, fontSize: 18, lineHeight: 1, color: color('coral')}}>{lm.en}</div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {/* the swirl with the brothers tumbling inside */}
+        <div style={{position: 'absolute', left: vx, top: vy, width: 0, height: 0}}>
+          <Vortex kind="vortex" t={t} fps={fps} at={-99} x={0} y={0} size={420} />
+          {[nono, fofo].map((pose, i) =>
+            pose?.file ? (
+              <Img
+                key={i}
+                src={staticFile(pose.file)}
+                style={{
+                  position: 'absolute',
+                  height: 120,
+                  width: (pose.width / pose.height) * 120,
+                  left: Math.cos((spin * 0.6 + i * 180) * (Math.PI / 180)) * 58 - ((pose.width / pose.height) * 120) / 2,
+                  top: Math.sin((spin * 0.6 + i * 180) * (Math.PI / 180)) * 58 - 60,
+                  transform: `rotate(${(i ? -1 : 1) * spin}deg)`,
+                }}
+              />
+            ) : null,
+          )}
+        </div>
+      </div>
+      {flash > 0 && <div style={{position: 'absolute', inset: 0, background: 'white', opacity: flash}} />}
+    </div>
+  );
+};
+
 // ---------------------------------------------------------------- layers
 
-const BACK = new Set(['book', 'egypt', 'speed']);
-const SCREEN = new Set(['compare', 'title', 'alarm', 'banner']);
+// the light of the scene (time of day) on painted things
+const Lit: React.FC<{light?: string; children: React.ReactNode}> = ({light, children}) => (light ? <div style={{position: 'absolute', left: 0, top: 0, width: 0, height: 0, filter: light}}>{children}</div> : <>{children}</>);
+
+const BACK = new Set(['firework', 'fireworks3d', 'festoon', 'oo', 'quiz', 'book', 'egypt', 'speed', 'vortex', 'travel']);
+const SCREEN = new Set(['compare', 'twoIotas', 'title', 'alarm', 'banner', 'speech', 'lanterns', 'skywords']);
 
 // Props behind the characters (`layer="back"`) or in front of them.
-export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'back' | 'front' | 'screen'}> = ({props, voiceFrom, layer}) => {
+export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; clock?: number; layer: 'back' | 'front' | 'screen'; light?: string}> = ({props, voiceFrom, clock = 0, layer, light}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = (frame - voiceFrom) / fps;
@@ -877,14 +1410,14 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
     <>
       {(props ?? [])
         .filter((p) =>
-          p.kind === 'shake'
+          p.kind === 'shake' || p.kind === 'fore'
             ? false
-            : SCREEN.has(p.kind)
+            : SCREEN.has(p.kind) || (p.kind === 'dim' && p.layer === 'screen')
               ? layer === 'screen'
-              : layer !== 'screen' && (p.kind === 'statues' ? p.layer !== 'front' : BACK.has(p.kind)) === (layer === 'back'),
+              : layer !== 'screen' && (p.kind === 'statues' ? p.layer !== 'front' : p.kind === 'image' || p.kind === 'letter3d' ? p.layer === 'back' : p.kind === 'dim' ? true : BACK.has(p.kind)) === (layer === 'back'),
         )
         .map((p, i) => {
-          const q = {...p, t, fps} as never;
+          const q = {...p, t, fps, clock: (clock + frame) / fps} as never;
           switch (p.kind) {
             case 'book':
               return <Book key={i} {...(q as P<'book'>)} />;
@@ -897,7 +1430,13 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
             case 'speed':
               return <Speed key={i} {...(q as P<'speed'>)} />;
             case 'ball':
-              return <Ball key={i} {...(q as P<'ball'>)} />;
+              return p.path ? <Lit key={i} light={light}><Football {...(q as Parameters<typeof Football>[0])} /></Lit> : <Ball key={i} {...(q as P<'ball'>)} />;
+            case 'omegas':
+              return <Omegas key={i} {...(q as Parameters<typeof Omegas>[0])} />;
+            case 'impact':
+              return <Impact key={i} {...(q as Parameters<typeof Impact>[0])} />;
+            case 'firework':
+              return <Firework key={i} {...(q as Parameters<typeof Firework>[0])} />;
             case 'rain':
               return <Rain key={i} {...(q as P<'rain'>)} />;
             case 'arrow':
@@ -912,10 +1451,22 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
               return <Pant key={i} {...(q as P<'pant'>)} />;
             case 'compare':
               return <Compare key={i} {...(q as P<'compare'>)} />;
+            case 'twoIotas':
+              return <TwoIotas key={i} {...(q as P<'twoIotas'>)} />;
             case 'banner':
               return <Banner key={i} {...(q as P<'banner'>)} />;
+            case 'fireworks3d':
+              return <Fireworks3D key={i} {...(q as P<'fireworks3d'>)} clock={clock} />;
+            case 'letter3d':
+              return <Letter3D key={i} {...(q as P<'letter3d'>)} />;
             case 'confetti':
               return <Confetti key={i} {...(q as P<'confetti'>)} />;
+            case 'sand':
+              return <Sand key={i} {...(q as P<'sand'>)} />;
+            case 'speech':
+              return <Speech key={i} {...(q as P<'speech'>)} />;
+            case 'sandpile':
+              return <SandPile key={i} {...(q as P<'sandpile'>)} />;
             case 'screen':
               return <Screen key={i} {...(q as P<'screen'>)} />;
             case 'title':
@@ -925,7 +1476,25 @@ export const Props: React.FC<{props?: PropSpec[]; voiceFrom: number; layer: 'bac
             case 'box':
               return <Box key={i} {...(q as P<'box'>)} />;
             case 'image':
-              return <Picture key={i} {...(q as P<'image'>)} />;
+              return <Lit key={i} light={light}><Picture {...(q as P<'image'>)} /></Lit>;
+            case 'vortex':
+              return <Vortex key={i} {...(q as P<'vortex'>)} />;
+            case 'travel':
+              return <Travel key={i} {...(q as P<'travel'>)} />;
+            case 'drop':
+              return <Drop key={i} {...(q as P<'drop'>)} />;
+            case 'festoon':
+              return <Festoon key={i} {...(q as Parameters<typeof Festoon>[0])} />;
+            case 'oo':
+              return p.solid ? <Oo3D key={i} {...(q as Parameters<typeof Oo3D>[0])} /> : <Oo key={i} {...(q as Parameters<typeof Oo>[0])} />;
+            case 'lanterns':
+              return <Lanterns key={i} {...(q as Parameters<typeof Lanterns>[0])} />;
+            case 'skywords':
+              return p.solid ? <SkyWords3D key={i} {...(q as Parameters<typeof SkyWords3D>[0])} /> : <SkyWords key={i} {...(q as Parameters<typeof SkyWords>[0])} />;
+            case 'dim':
+              return <Dim key={i} {...(q as Parameters<typeof Dim>[0])} />;
+            case 'quiz':
+              return <Quiz key={i} {...(q as Parameters<typeof Quiz>[0])} />;
             case 'bubble':
               return <Bubble key={i} {...(q as P<'bubble'>)} />;
             default:

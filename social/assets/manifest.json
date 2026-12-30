@@ -34,6 +34,246 @@
           "file": "images/nono-chef.png",
           "fallback": "hint",
           "desc": "Nono in a tall chef hat with a wooden spoon (teaser 006: 'a cooking site!')"
+        },
+        "sand": {
+          "file": "images/nono-sand.png",
+          "fallback": "sit",
+          "desc": "Nono kneeling in the sand, happily scooping and patting a sand pyramid (008)"
+        },
+        "shy": {
+          "file": "images/nono-shy.png",
+          "fallback": "wrong",
+          "desc": "Nono caught out: shoulders up, sheepish grin, rubbing the back of his head (008)"
+        },
+        "stomp": {
+          "file": "images/nono-stomp.png",
+          "fallback": "wrong",
+          "desc": "Nono stomping in a tantrum: one foot up, fists down, cheeks puffed, frowning (009)"
+        },
+        "banana": {
+          "file": "images/nono-banana.png",
+          "fallback": "encourage",
+          "desc": "Nono chewing with puffed cheeks, a half-peeled banana in his hand (011)"
+        },
+        "ring": {
+          "file": "images/nono-ring.png",
+          "fallback": "hint",
+          "desc": "Nono proudly wearing the round gold letter on his finger like a ring, admiring it (010)"
+        },
+        "fall": {
+          "file": "images/nono-fall.png",
+          "fallback": "sit",
+          "desc": "Nono flat on the ground after a tumble, legs up, dazed grin (010)"
+        },
+        "lookup": {
+          "file": "images/nono-lookup.png",
+          "fallback": "surprised",
+          "desc": "Nono looking straight up, amazed (011)"
+        },
+        "lift": {
+          "file": "images/nono-lift.png",
+          "fallback": "cheer",
+          "desc": "Nono lifting something over his head with both hands, like a cup (011)"
+        },
+        "dance": {
+          "file": "images/nono-dance.png",
+          "fallback": "celebrate",
+          "desc": "Nono dancing with one knee up, laughing (011)"
+        }
+      }
+    },
+    "sphinx": {
+      "desc": "The Great Sphinx of Giza come to life: old, grumpy and protective, warm underneath (video 008), raspy voice `Sphinx`. Cut-out PNGs, same framing for every pose.",
+      "source": "AI image tool, prompts in videos/008-sphinx-iota/images.md",
+      "poses": {
+        "idle": {
+          "file": "images/sphinx-idle.png",
+          "desc": "lying calm on the sand, eyes half closed, proud old smile"
+        },
+        "grumpy": {
+          "file": "images/sphinx-grumpy.png",
+          "desc": "one big paw raised, wagging a claw 'no no', grumpy frown"
+        },
+        "proud": {
+          "file": "images/sphinx-proud.png",
+          "desc": "chin up, chest out, eyes closed, posing proudly for photos"
+        },
+        "talk": {
+          "file": "images/sphinx-talk.png",
+          "desc": "mouth open, leaning in, telling a secret"
+        },
+        "shock": {
+          "file": "images/sphinx-shock.png",
+          "desc": "eyes huge, mouth a round O, ears/headdress flaps up, sand falling off"
+        },
+        "nervous": {
+          "file": "images/sphinx-nervous.png",
+          "desc": "eyes darting to the side, sheepish toothy grin, one paw hiding something in the sand"
+        },
+        "smile": {
+          "file": "images/sphinx-smile.png",
+          "desc": "huge warm smile, eyes squeezed happily, paws together"
+        },
+        "shy": {
+          "file": "images/sphinx-shy.png",
+          "desc": "the nervous pose with red blushing cheeks (made from sphinx-nervous.png)"
+        }
+      }
+    },
+    "fofo": {
+      "desc": "Extra Fofo poses for the social videos (the app's poses stay in the app)",
+      "poses": {
+        "angry": {
+          "file": "images/fofo-angry.png",
+          "fallback": "wrong",
+          "desc": "Fofo cross with Nono: fists on hips, frowning, puffed cheeks, leaning forward (008)"
+        },
+        "hush": {
+          "file": "images/fofo-hush.png",
+          "fallback": "whisper",
+          "desc": "Fofo whispering kindly behind his hand: whisper with soft raised eyebrows, edited in code (011)"
+        },
+        "whisper": {
+          "file": "images/fofo-whisper.png",
+          "fallback": "hint",
+          "desc": "Fofo on tiptoe, hand cupped by his mouth, whispering a secret (008)"
+        },
+        "think": {
+          "file": "images/fofo-think.png",
+          "fallback": "hint",
+          "desc": "Fofo thinking hard: one eyebrow raised, finger on his chin, eyes squinting sideways (008)"
+        },
+        "shy": {
+          "file": "images/fofo-shy.png",
+          "fallback": "wave",
+          "desc": "Fofo embarrassed: small bow, hand behind his head, blushing grin (009)"
+        },
+        "fall": {
+          "file": "images/fofo-fall.png",
+          "fallback": "sit",
+          "desc": "Fofo sitting on the ground after a tumble, rubbing his head, cross (010)"
+        },
+        "lookup": {
+          "file": "images/fofo-lookup.png",
+          "fallback": "surprised",
+          "desc": "Fofo looking straight up, amazed (011)"
+        },
+        "lift": {
+          "file": "images/fofo-lift.png",
+          "fallback": "cheer",
+          "desc": "Fofo lifting something over his head with both hands, like a cup (011)"
+        },
+        "dance": {
+          "file": "images/fofo-dance.png",
+          "fallback": "celebrate",
+          "desc": "Fofo dancing with one knee up, laughing (011)"
+        },
+        "kick": {
+          "file": "images/fofo-kick.png",
+          "fallback": "run",
+          "desc": "Fofo kicking a ball to the right, one leg up (011)"
+        }
+      }
+    },
+    "horse": {
+      "desc": "A proud, bossy Giza horse, the camel's best friend, guarding King Khufu's treasures by the Great Pyramid (video 009), voice `Horse`. Cut-out PNGs, same framing for every pose.",
+      "source": "AI image tool, prompts in videos/009-khufu-ita/images.md",
+      "poses": {
+        "idle": {
+          "file": "images/horse-idle.png",
+          "desc": "standing side-on, nose up, proud half-closed eyes, tail swishing"
+        },
+        "talk": {
+          "file": "images/horse-talk.png",
+          "desc": "mouth open mid-word, one front hoof lifted, explaining"
+        },
+        "bossy": {
+          "file": "images/horse-bossy.png",
+          "desc": "nose high in the air, eyes closed, one hoof stamping, 'not yours!'"
+        },
+        "shout": {
+          "file": "images/horse-shout.png",
+          "desc": "rearing up on his back legs, mane flying, mouth wide (funny, not scary)"
+        },
+        "smirk": {
+          "file": "images/horse-smirk.png",
+          "desc": "one eyebrow up, sly lopsided grin, chin raised (quiz master)"
+        },
+        "impressed": {
+          "file": "images/horse-impressed.png",
+          "desc": "eyes wide and sparkly, clapping his front hooves, 'bravo!'"
+        },
+        "smile": {
+          "file": "images/horse-smile.png",
+          "desc": "warm big smile, head bowed a little, kind eyes"
+        }
+      }
+    },
+    "banana": {
+      "desc": "The banana seller from the Nubian street (big white turban, pale-blue galabeya, mustard scarf, grey moustache), video 011, voice `BananaMan`. Original character. Cut-out PNGs, same framing for every pose.",
+      "source": "AI image tool, prompts in videos/011-nubia-omega/images.md (shout, quiz and smile are edits of idle made in code)",
+      "poses": {
+        "idle": {
+          "file": "images/banana-man-idle.png",
+          "desc": "hands on his belly, warm open smile"
+        },
+        "shout": {
+          "file": "images/banana-man-shout.png",
+          "fallback": "idle",
+          "desc": "mouth wide open, calling out to the street"
+        },
+        "quiz": {
+          "file": "images/banana-man-quiz.png",
+          "fallback": "idle",
+          "desc": "holds a banana up like a TV host's microphone"
+        },
+        "smile": {
+          "file": "images/banana-man-smile.png",
+          "fallback": "idle",
+          "desc": "big laugh, eyes squeezed shut"
+        }
+      }
+    },
+    "othmana": {
+      "desc": "عثمانة, a cheeky Nubian boy from Aswan (white galabeya, colourful Nubian scarf, embroidered cap), video 010, voice `Othmana`. Original character. Cut-out PNGs, same framing for every pose.",
+      "source": "AI image tool, prompts in videos/010-aswan-o/images.md",
+      "poses": {
+        "idle": {
+          "file": "images/othmana-idle.png",
+          "desc": "standing relaxed, hands behind his back, cheeky friendly grin"
+        },
+        "wave": {
+          "file": "images/othmana-wave.png",
+          "desc": "big friendly wave with one hand, bright open smile (greeting)"
+        },
+        "talk": {
+          "file": "images/othmana-talk.png",
+          "desc": "mouth open mid-word, one hand out explaining"
+        },
+        "secret": {
+          "file": "images/othmana-secret.png",
+          "fallback": "idle",
+          "desc": "hands together, open friendly smile, about to tell a happy secret: idle face on the sneaky body, edited in code (011)"
+        },
+        "sneaky": {
+          "file": "images/othmana-sneaky.png",
+          "desc": "eyes narrowed, sly grin, rubbing his hands together (بخبث)"
+        },
+        "nervous": {
+          "file": "images/othmana-nervous.png",
+          "desc": "caught out: big nervous smile, sweat drop, hand covering his galabeya pocket"
+        },
+        "run": {
+          "file": "images/othmana-run.png",
+          "desc": "running away to the side, galabeya flapping, looking back over his shoulder"
+        },
+        "shout": {
+          "file": "images/othmana-shout.png",
+          "desc": "one hand up like STOP, mouth wide open shouting, eyebrows up"
+        },
+        "smile": {
+          "file": "images/othmana-smile.png",
+          "desc": "huge warm smile, thumbs up, eyes squeezed happily"
         }
       }
     }
@@ -62,6 +302,162 @@
       "width": 1024,
       "height": 1024,
       "source": "AI image, prompt in videos/005-teaser-sos/images.md"
+    },
+    "giza-desert": {
+      "file": "images/giza-desert.png",
+      "desc": "Giza plateau: golden dunes, the three pyramids far back, empty sand in front (portrait backdrop, room for the Sphinx)",
+      "width": 1080,
+      "height": 1920,
+      "source": "AI image tool, prompts in videos/008-sphinx-iota/images.md"
+    },
+    "camel-ride": {
+      "file": "images/camel-ride.png",
+      "desc": "Nono and Fofo riding a friendly camel with a colorful saddle (cut-out, side view)",
+      "width": 824,
+      "height": 943,
+      "source": "AI image tool, prompts in videos/008-sphinx-iota/images.md"
+    },
+    "camel-idle": {
+      "file": "images/camel-idle.png",
+      "desc": "The friendly camel on its own with the same colorful saddle, standing side-on, smiling (cut-out)",
+      "width": 930,
+      "height": 860,
+      "source": "AI image tool, prompts in videos/009-khufu-ita/images.md"
+    },
+    "khufu-pyramid": {
+      "file": "images/khufu-pyramid.png",
+      "desc": "The Great Pyramid of Khufu close up, its dark doorway low in the middle, sand in front, portrait",
+      "width": 1080,
+      "height": 1920,
+      "source": "AI image tool, prompts in videos/009-khufu-ita/images.md"
+    },
+    "grandpa-water": {
+      "file": "images/grandpa-water.png",
+      "desc": "Grandpa's hand (sleeve, warm skin) holding a tall glass of water from the side (cut-out)",
+      "width": 881,
+      "height": 747,
+      "source": "AI image tool, prompts in videos/009-khufu-ita/images.md"
+    },
+    "camel-ride-tired": {
+      "file": "images/camel-ride-tired.png",
+      "desc": "Nono and Fofo on the camel: Nono flopped tired over the hump, Fofo cross with him (cut-out, same framing as camel-ride)",
+      "width": 929,
+      "height": 962,
+      "source": "AI image tool, prompts in videos/009-khufu-ita/images.md"
+    },
+    "nubia-street": {
+      "file": "images/nubia-street.png",
+      "desc": "A street in a Nubian village: two rows of painted houses with domes, the Nile and a felucca far away, open sky on top, empty sandy street in front (portrait backdrop)",
+      "width": 1520,
+      "height": 2702,
+      "source": "AI image tool, prompts in videos/011-nubia-omega/images.md"
+    },
+    "banana-cart": {
+      "file": "images/banana-cart.png",
+      "desc": "Turquoise wooden street cart piled with bananas under a striped sunshade, handles on the right (cut-out, side view)",
+      "source": "AI image tool, prompts in videos/011-nubia-omega/images.md"
+    },
+    "aswan-nile": {
+      "file": "images/aswan-nile.png",
+      "desc": "Aswan on the Nile: Philae temple on its island, white feluccas, colourful Nubian domed houses on the far bank, palms, open sandy ground in front (portrait backdrop)",
+      "width": 1080,
+      "height": 1920,
+      "source": "AI image tool, prompts in videos/010-aswan-o/images.md"
+    },
+    "football": {
+      "file": "images/football.png",
+      "desc": "Black and white leather football with a brown outline (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubia-street-sunset": {
+      "file": "images/nubia-street-sunset.png",
+      "desc": "nubia-street at sunset, big low sun; lines up exactly with the day one",
+      "width": 1520,
+      "height": 2702,
+      "source": "Gemini (Nano Banana), cut out in code, from nubia-street"
+    },
+    "nubia-street-night": {
+      "file": "images/nubia-street-night.png",
+      "desc": "nubia-street at night: full moon, stars, lit windows and lanterns; lines up exactly with the day one",
+      "width": 1520,
+      "height": 2702,
+      "source": "Gemini (Nano Banana), cut out in code, from nubia-street"
+    },
+    "nubian-drummer": {
+      "file": "images/nubian-drummer.png",
+      "desc": "Nubian villager at a party: young man in white playing a big frame drum (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubian-grandma": {
+      "file": "images/nubian-grandma.png",
+      "desc": "Nubian villager at a party: grandmother in an embroidered black dress and purple scarf, clapping (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubian-girl": {
+      "file": "images/nubian-girl.png",
+      "desc": "Nubian villager at a party: little girl in a pink and yellow dress, dancing with her arms up (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubian-clapper": {
+      "file": "images/nubian-clapper.png",
+      "desc": "Nubian villager at a party: man in a pale blue galabeya and patterned cap, clapping (cut-out)",
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "nubia-street-sky": {
+      "file": "images/nubia-street-sky.jpg",
+      "desc": "The day sky of nubia-street on its own, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street"
+    },
+    "nubia-street-town": {
+      "file": "images/nubia-street-town.png",
+      "desc": "The day street with a see-through sky, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street"
+    },
+    "nubia-street-sunset-sky": {
+      "file": "images/nubia-street-sunset-sky.jpg",
+      "desc": "The sunset sky of nubia-street on its own, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-sunset"
+    },
+    "nubia-street-sunset-town": {
+      "file": "images/nubia-street-sunset-town.png",
+      "desc": "The sunset street with a see-through sky, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-sunset"
+    },
+    "nubia-street-night-sky": {
+      "file": "images/nubia-street-night-sky.jpg",
+      "desc": "The night sky of nubia-street on its own, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-night"
+    },
+    "nubia-street-night-town": {
+      "file": "images/nubia-street-night-town.png",
+      "desc": "The night street with a see-through sky, for scenes with depth (split_backdrop.py)",
+      "height": 2702,
+      "width": 1520,
+      "source": "cut in code from nubia-street-night"
+    },
+    "fore-pots": {
+      "file": "images/fore-pots.png",
+      "desc": "Nubian clay pots with bougainvillea, close to the lens (fore prop; Gemini)",
+      "height": 843,
+      "width": 775,
+      "source": "Gemini (Nano Banana), cut out in code"
+    },
+    "fore-palm": {
+      "file": "images/fore-palm.png",
+      "desc": "Date palm branch hanging from the top right, close to the lens (fore prop; Gemini)",
+      "height": 848,
+      "width": 800,
+      "source": "Gemini (Nano Banana), cut out in code"
     }
   },
   "sfx": {
@@ -160,6 +556,101 @@
       "desc": "Wooden box rattles and shakes",
       "duration": 0.67
     },
+    "mg_metal_clang": {
+      "file": "sfx/mg_metal_clang.wav",
+      "desc": "Foot lands on metal buried under the sand: sandy thump + bright clang ring",
+      "duration": 1.36
+    },
+    "mg_hooves": {
+      "file": "sfx/mg_hooves.wav",
+      "desc": "A horse trots in: clip-clop hoof beats on packed sand",
+      "duration": 1.26
+    },
+    "mg_gulp": {
+      "file": "sfx/mg_gulp.wav",
+      "desc": "Big happy gulps of water: three glugs and an 'aah' splash",
+      "duration": 0.69
+    },
+    "mg_ball_kick": {
+      "file": "sfx/mg_ball_kick.wav",
+      "desc": "Football being kicked: a tight leathery thump with a slap on top",
+      "duration": 0.16
+    },
+    "mg_ball_hit": {
+      "file": "sfx/mg_ball_hit.wav",
+      "desc": "Football bonking a head: hollow rubbery 'tonk', then two smaller bounces",
+      "duration": 0.83
+    },
+    "mg_letter_slip": {
+      "file": "sfx/mg_letter_slip.wav",
+      "desc": "Small letters slip out of a word: five rising bubbly plinks",
+      "duration": 1.71
+    },
+    "mg_night_falls": {
+      "file": "sfx/mg_night_falls.wav",
+      "desc": "Day turns into a magic night: soft low swell, a falling shimmer and lamps lighting up one by one",
+      "duration": 3.03
+    },
+    "mg_firework": {
+      "file": "sfx/mg_firework.wav",
+      "desc": "Firework: a climbing whistle, a soft boom at 0.55 s and crackling sparks",
+      "duration": 2.63
+    },
+    "mg_sail": {
+      "file": "sfx/mg_sail.wav",
+      "desc": "A big felucca sail sweeps past: heavy cloth whoosh with two flaps",
+      "duration": 0.94
+    },
+    "mg_party_drums": {
+      "file": "sfx/mg_party_drums.wav",
+      "desc": "Nubian party groove at 90 BPM (same tempo as place_nile): frame drum, claps and jingles, 6 bars = 16 s, starts on the beat",
+      "duration": 16.67
+    },
+    "wb_marker": {
+      "file": "sfx/wb_marker.wav",
+      "desc": "Whiteboard marker writing: 8 s loop of short felt-tip strokes (played only while the pen moves)",
+      "duration": 7.8
+    },
+    "tut_tap": {
+      "file": "sfx/tut_tap.wav",
+      "desc": "Tutorial finger taps a button: soft click + bubbly pop",
+      "duration": 0.92
+    },
+    "tut_type": {
+      "file": "sfx/tut_type.wav",
+      "desc": "Tutorial typing: one soft keyboard tick per letter",
+      "duration": 0.04
+    },
+    "tut_zoom_in": {
+      "file": "sfx/tut_zoom_in.wav",
+      "desc": "Tutorial camera zooms in on a button: short soft rising whoosh",
+      "duration": 1.12
+    },
+    "tut_zoom_out": {
+      "file": "sfx/tut_zoom_out.wav",
+      "desc": "Tutorial camera zooms back out: short soft falling whoosh",
+      "duration": 0.25
+    },
+    "tut_highlight": {
+      "file": "sfx/tut_highlight.wav",
+      "desc": "Tutorial highlight ring appears: tiny glassy shimmer",
+      "duration": 1.18
+    },
+    "mg_vortex": {
+      "file": "sfx/mg_vortex.wav",
+      "desc": "Magic swirl / portal opens and sucks in: spinning wind that rises, with a wobbly whistle and sparkles",
+      "duration": 2.63
+    },
+    "mg_fly_buzz": {
+      "file": "sfx/mg_fly_buzz.wav",
+      "desc": "A fly buzzes past: thin wobbling buzz that comes closer and leaves",
+      "duration": 1.29
+    },
+    "mg_elephant": {
+      "file": "sfx/mg_elephant.wav",
+      "desc": "Small friendly elephant trumpet: two brassy rising notes",
+      "duration": 1.57
+    },
     "mg_stone_wake": {
       "file": "sfx/mg_stone_wake.wav",
       "desc": "Statues wake up: stone grinding and cracking, crumbling dust, magic shimmer",
@@ -183,11 +674,6 @@
       "desc": "Small stone statues running past: clattering footsteps + whoosh",
       "duration": 2.7,
       "source": "ElevenLabs Sound Effects, prompts in videos/004-running-letter/sounds.md (trimmed)"
-    },
-    "wb_marker": {
-      "file": "sfx/wb_marker.wav",
-      "desc": "Whiteboard marker writing: 8 s loop of short felt-tip strokes (played only while the pen moves)",
-      "duration": 7.8
     }
   },
   "music": {
@@ -208,6 +694,12 @@
       "desc": "Paper-cut spin intro score (5 s, 120 BPM, D hijaz): knife slices, paper pop, spinning whirr with darbuka and qanun, slide whistle, three ring landings, logo rise hit with bell chord, typing taps. Synced to remotion/src/intro/spin.json.",
       "duration": 5.0,
       "source": "social/tools/spin_intro.py"
+    },
+    "intro_street": {
+      "file": "music/intro_street.wav",
+      "desc": "Street intro score (20 s, 120 BPM, D hijaz): pencil scratches with a climbing qanun, watercolour shimmer, maqsum darbuka chase with footsteps, letter marimba run, boings, ring run, overshoot gag, pops and bulb ding, book flap, match hit and sting. Synced to remotion/src/intro/street.json.",
+      "duration": 20.0,
+      "source": "social/tools/street_intro.py"
     }
   }
 }

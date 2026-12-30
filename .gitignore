@@ -25,3 +25,7 @@ app/.dart_tool/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# impeccable: caches and reviews stay local, shared settings can be committed
+.impeccable/*
+!.impeccable/config.json

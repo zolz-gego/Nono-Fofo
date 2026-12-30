@@ -13,6 +13,7 @@
 // never depends on measured text, so it matches what the scene draws.
 // Render: tools/.venv/bin/python social/whiteboard/tools/render.py social/whiteboard/projects/<folder>
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
@@ -40,18 +41,26 @@ if (!l) throw new Error(`unknown letter "${spec.letter}"`);
 const ICONS = path.join(WHITEBOARD, 'node_modules', '@iconify-json'); // npm install in social/whiteboard
 const hc = json(path.join(ICONS, 'fluent-emoji-high-contrast', 'icons.json'));
 const flat = json(path.join(ICONS, 'fluent-emoji-flat', 'icons.json'));
-const icons = {};
-for (const s of spec.sections) {
-  for (const w of s.words) {
-    if (!hc.icons[w.icon]) throw new Error(`unknown icon "${w.icon}"`);
-    icons[w.icon] = {size: 32, stroke: false, body: hc.icons[w.icon].body, color: flat.icons[w.icon]?.body ?? null};
-  }
+const icons = {...spec.customIcons}; // own drawings: {size, stroke: false, body (outline), color}
+const useIcon = (id) => {
+  if (icons[id]) return;
+  if (!hc.icons[id]) throw new Error(`unknown icon "${id}"`);
+  icons[id] = {size: 32, stroke: false, body: hc.icons[id].body, color: flat.icons[id]?.body ?? null};
+};
+for (const s of spec.sections) for (const w of s.words) useIcon(w.icon);
+// every icon used by scene items and extras
+JSON.stringify(spec, (_, v) => (v && (v.k === 'emoji' || v.k === 'icon') && useIcon(v.id), v));
+// line drawings: videos/<folder>/<dir>/{paths.json, line.png, color.png}
+const drawings = {};
+for (const [id, dir] of Object.entries(spec.drawings ?? {})) {
+  drawings[id] = {...json(path.join(src, dir, 'paths.json')), line: `assets/${id}-line.png`, color: `assets/${id}-color.png`};
 }
 const data = {
   ...spec,
   letter: {small: l.small, capital: l.capital, name: l.name, sounds: l.sounds},
   take: {text: take.text, start: take.start, end: take.end},
   icons,
+  drawings,
   logo: 'assets/logo.png',
 };
 
@@ -67,11 +76,15 @@ const copy = (from, to) => fs.copyFileSync(from, path.join(out, 'assets', to));
 copy(path.join(ROOT, 'app', 'assets', 'fonts', 'Avva_Shenouda.ttf'), 'fonts/Avva_Shenouda.ttf');
 copy(path.join(ROOT, 'app', 'assets', 'fonts', 'BalooBhaijaan2.ttf'), 'fonts/BalooBhaijaan2.ttf');
 copy(path.join(ROOT, 'app', 'assets', 'fonts', 'Baloo2.ttf'), 'fonts/Baloo2.ttf');
+copy(path.join(WHITEBOARD, 'engine', 'fonts', 'comfortaa-greek-700-normal.woff2'), 'fonts/Comfortaa-greek.woff2');
 copy(path.join(ROOT, 'app', 'assets', 'brand', 'logo.png'), 'logo.png');
+for (const [id, dir] of Object.entries(spec.drawings ?? {})) for (const f of ['line', 'color']) copy(path.join(src, dir, `${f}.png`), `${id}-${f}.png`);
 copy(path.join(src, 'voice', 'take.mp3'), 'audio/voice.mp3');
 const music = spec.music ? path.join(ROOT, 'app', 'assets', 'audio', 'music', `${spec.music.track}.m4a`) : null;
 if (music) copy(music, 'audio/music.m4a');
-for (const s of ['wb_marker', 'mg_whoosh_in', 'mg_keyword_pop', 'mg_sparkle']) copy(path.join(SOCIAL, 'assets', 'sfx', `${s}.wav`), `audio/${s}.wav`);
+const MARKER_VOLUME = { pen: 0, pencil: 0 }; // pen scratch level; 0 = no pen sound (the user removed it)
+const sfx = new Set(['wb_marker', 'mg_whoosh_in', 'mg_keyword_pop', 'mg_sparkle', ...board.cues.map((c) => c.sfx)]);
+for (const s of sfx) copy(path.join(SOCIAL, 'assets', 'sfx', `${s}.wav`), `audio/${s}.wav`);
 
 // ---------------------------------------------------------------- root: scene host + audio
 const takeEnd = take.end[take.end.length - 1]; // the voice file ends here
@@ -81,15 +94,36 @@ board.clips.forEach((c, i) => {
   audio.push(`<audio id="voice-${i + 1}" class="clip" src="assets/audio/voice.mp3" data-start="${r(c.from)}" data-media-start="${r(a0)}" data-duration="${r(Math.min(c.a1 + 0.12, takeEnd) - a0)}" data-track-index="2" data-volume="1"></audio>`);
 });
 board.ops.forEach((op, i) => {
-  // the marker scratches only while the pen moves
-  audio.push(`<audio id="scratch-${i + 1}" class="clip" src="assets/audio/wb_marker.wav" data-start="${r(op.start)}" data-media-start="${r((i * 1.37) % 5.5)}" data-duration="${r(op.dur)}" data-track-index="3" data-volume="${op.tool === 'pencil' ? 0.3 : 0.5}" data-fade-in="0.08" data-fade-out="0.08"></audio>`);
+  // the marker scratches only while the pen moves (off: volume 0 adds no clip)
+  if (!MARKER_VOLUME[op.tool === 'pencil' ? 'pencil' : 'pen']) return;
+  audio.push(`<audio id="scratch-${i + 1}" class="clip" src="assets/audio/wb_marker.wav" data-start="${r(op.start)}" data-media-start="${r((i * 1.37) % 5.5)}" data-duration="${r(op.dur)}" data-track-index="3" data-volume="${op.tool === 'pencil' ? MARKER_VOLUME.pencil : MARKER_VOLUME.pen}" data-fade-in="0.08" data-fade-out="0.08"></audio>`);
 });
+// other effects: their own length, each on the first free track from 8 up
+const wavLen = (s) => {
+  const b = fs.readFileSync(path.join(SOCIAL, 'assets', 'sfx', `${s}.wav`));
+  return (b.length - 44) / b.readUInt32LE(28);
+};
+const busy = {};
 const track = {mg_keyword_pop: 4, mg_whoosh_in: 5, mg_sparkle: 6};
 const len = {mg_keyword_pop: 0.9, mg_whoosh_in: 0.4, mg_sparkle: 1.5};
-board.cues.forEach((c, i) => {
-  audio.push(`<audio id="sfx-${i + 1}" class="clip" src="assets/audio/${c.sfx}.wav" data-start="${r(c.t)}" data-duration="${len[c.sfx]}" data-track-index="${track[c.sfx]}" data-volume="${c.volume}"></audio>`);
+if (spec.fx) for (const k of Object.keys(track)) delete track[k]; // many effects can overlap: free tracks for all
+board.cues.sort((a, b) => a.t - b.t).forEach((c, i) => {
+  len[c.sfx] ??= wavLen(c.sfx);
+  let n = track[c.sfx];
+  if (!n) for (n = 8; busy[n] > c.t; n++);
+  busy[n] = c.t + len[c.sfx] + 0.01;
+  audio.push(`<audio id="sfx-${i + 1}" class="clip" src="assets/audio/${c.sfx}.wav" data-start="${r(c.t)}" data-duration="${len[c.sfx]}" data-track-index="${n}" data-volume="${c.volume}"></audio>`);
 });
-if (music) audio.push(`<audio id="music" class="clip" src="assets/audio/music.m4a" data-start="0" data-duration="${D}" data-track-index="7" data-volume="${spec.music.volume ?? 0.06}" data-fade-out="2"></audio>`);
+if (music) {
+  // a track shorter than the video starts again, crossfading over 3 s
+  const FF = path.join(SOCIAL, 'remotion', 'node_modules', '@remotion', 'compositor-darwin-arm64');
+  const len = Number(execFileSync(path.join(FF, 'ffprobe'), ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', music], {env: {...process.env, DYLD_LIBRARY_PATH: FF}}).toString());
+  for (let at = 0, n = 1; at < D; at += len - 3, n++) {
+    const last = at + len >= D;
+    audio.push(`<audio id="music${n > 1 ? `-${n}` : ''}" class="clip" src="assets/audio/music.m4a" data-start="${r(at)}" data-duration="${r(last ? D - at : len - 0.05)}" data-track-index="${n % 2 ? 7 : 3}" data-volume="${spec.music.volume ?? 0.06}"${n > 1 ? ' data-fade-in="3"' : ''} data-fade-out="${last ? 2 : 3}"></audio>`);
+    if (last) break;
+  }
+}
 
 fs.writeFileSync(
   path.join(out, 'index.html'),
@@ -127,6 +161,7 @@ fs.writeFileSync(
   <style>
     @font-face { font-family: "AvvaShenouda"; src: url("assets/fonts/Avva_Shenouda.ttf"); }
     @font-face { font-family: "BalooBhaijaan2"; src: url("assets/fonts/BalooBhaijaan2.ttf"); font-weight: 400 800; }
+    @font-face { font-family: "Comfortaa"; src: url("assets/fonts/Comfortaa-greek.woff2"); font-weight: 700; }
     @font-face { font-family: "Baloo2"; src: url("assets/fonts/Baloo2.ttf"); font-weight: 400 800; }
     #root { position: absolute; inset: 0; overflow: hidden; }
     #board-stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f7f7f4 70%, #ecece8 100%); }
@@ -141,7 +176,7 @@ ${engine}
     (async () => {
       const DATA = ${JSON.stringify(data)};
       // text is measured, so the fonts load before the board is laid out
-      await Promise.all(["700 100px BalooBhaijaan2", "700 100px Baloo2", "100px AvvaShenouda"].map((f) => document.fonts.load(f)));
+      await Promise.all(["700 100px BalooBhaijaan2", "700 100px Baloo2", "100px AvvaShenouda"].map((f) => document.fonts.load(f)).concat(document.fonts.load("700 100px Comfortaa", "Ω")));
       const {render} = WB.mount(document.getElementById("board-stage"), DATA);
       const clock = { t: 0 };
       const tl = gsap.timeline({ paused: true });

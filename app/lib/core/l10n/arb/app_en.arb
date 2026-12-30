@@ -166,6 +166,8 @@
   "snakesFriendPlaysAs": "Your friend plays with {hero}'s token",
   "snakesStart": "Come on, {name}! Answer right to roll the dice",
   "snakesTurn": "{name}'s turn",
+  "snakesWhatSound": "How do you say this letter?",
+  "snakesWhichSound": "Which letter says this?",
   "snakesWhatName": "What's this letter's name?",
   "snakesWhichLetter": "Which one is {name}?",
   "snakesTapDice": "Tap the dice!",

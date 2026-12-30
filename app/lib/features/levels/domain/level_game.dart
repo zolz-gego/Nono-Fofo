@@ -31,6 +31,7 @@ enum LevelGame {
       letterPuzzle,
       whereLetter,
       soundCards,
+      challenge,
     ],
     GameLevel.three => const [],
   };

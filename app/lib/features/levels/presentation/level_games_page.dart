@@ -86,7 +86,7 @@ class _LevelGamesPageState extends State<LevelGamesPage> {
       LevelGame.writeLetter => AppRoutes.writing,
       LevelGame.cards => AppRoutes.cards,
       LevelGame.monastery => AppRoutes.monastery,
-      LevelGame.challenge => AppRoutes.challenge,
+      LevelGame.challenge => AppRoutes.challenge(widget.setup.level),
       LevelGame.magicBasket => AppRoutes.magicBasket,
       LevelGame.matchLetters => AppRoutes.matchLetters,
       LevelGame.letterPuzzle => AppRoutes.letterPuzzle,

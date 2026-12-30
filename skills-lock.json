@@ -1,0 +1,333 @@
+{
+  "skills": {
+    "cinetic-studio": {
+      "commit": "07e41b240ad41e3831732b2257e491882b6c4ef3",
+      "computedHash": "a60915449493b77f1734779118ba0d08c50ff5d6d86ce4778e837c42015c67cb",
+      "installMode": "copy",
+      "skillPath": "skills/cinetic-studio/SKILL.md",
+      "source": "Leonxlnx/cinetic",
+      "sourceType": "github"
+    },
+    "earshot": {
+      "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
+      "computedHash": "4ce67786e15c6018bd50254c159494d6d70c6b051177fc4b4f9aadd5390872d7",
+      "installMode": "copy",
+      "skillPath": "skills/earshot/SKILL.md",
+      "source": "Leonxlnx/earshot",
+      "sourceType": "github"
+    },
+    "gemini-api-dev": {
+      "computedHash": "38a616b2d5e40a6d32dff294ce043404af08121503bd7a86ba0cf177af68ac5f",
+      "skillPath": "skills/gemini-api-dev/SKILL.md",
+      "source": "google-gemini/gemini-skills",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-frameworks": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "25f2f1f85c3d7a6431623c50e894af58213cc96d4e6660564be80ca011b883f6",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-frameworks/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-performance": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-plugins": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "328b52a98e9704c0349ba2cee23a6a92376c06b6b1fd3e60e5c20395b55e25e8",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-react": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-timeline": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "622140f48b7aa6bcf2f4d4c050b8fa20effa533688a1650854f5ffc1be169a0b",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-utils": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "d05b56284eea0118d481b8c673aff27cae66199282995bfe78315785f561002d",
+      "installMode": "copy",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "higgsfield-brandkit": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "e7647cd6f6e20426eeafc11b737c0ff4bbcc33776efc29131b2e728500845c33",
+      "installMode": "copy",
+      "skillPath": "higgsfield-brandkit/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-faceless-video": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "95c4288e64c35e561f8bf6afea57ff52289b8da4c71a519144d9de8a4e2fa125",
+      "installMode": "copy",
+      "skillPath": "higgsfield-faceless-video/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-generate": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "20fb9cdafbea6900609e4a7f5e0091ed439ba65131dd59b915ff8202a008ca57",
+      "installMode": "copy",
+      "skillPath": "higgsfield-generate/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-marketplace-cards": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "dc920d81d0842e0f5dfb0c22ab3b96b16fb75ae62d33b1b8a3a9529d48d2af6f",
+      "installMode": "copy",
+      "skillPath": "higgsfield-marketplace-cards/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-product-photoshoot": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "cd9bf8f795be535a96852b6d5c5207ddf7238fe4ada06bb226086cac721f741a",
+      "installMode": "copy",
+      "skillPath": "higgsfield-product-photoshoot/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-soul-id": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "be1abb8875552d0e8a2aa2fb4ac9fd6a3edf55aab55ab4ceb65b611ef037ddf4",
+      "installMode": "copy",
+      "skillPath": "higgsfield-soul-id/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-video-explainer": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "22e3132222b7120768530d385d1513bf678be59677f9363a5177adbbe323a518",
+      "installMode": "copy",
+      "skillPath": "higgsfield-video-explainer/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-websites": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "03f247a262133675f6a573fb6c66f1be8950f4addde18c5fa3499c39dd32ea64",
+      "installMode": "copy",
+      "skillPath": "higgsfield-websites/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "higgsfield-youtube-thumbnail": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "e95fdabc5eb58b61ef75cc844ccde91e0162082a907d5164d260ba201cab2b71",
+      "installMode": "copy",
+      "skillPath": "higgsfield-youtube-thumbnail/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    },
+    "humanizer": {
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "computedHash": "efea881ac3153eaea91888b719c7f1098c2704d88edfd7387d0c82c6932efd12",
+      "installMode": "copy",
+      "ref": "main",
+      "skillPath": "skills/humanizer/SKILL.md",
+      "source": "blader/humanizer",
+      "sourceType": "github"
+    },
+    "hyperframes": {
+      "computedHash": "373b4b19ec8564cbf23f7f3b8399ee9fb4d92609d66948d4b98c13ebe63bbcbc",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-cli": {
+      "computedHash": "019b149a00fa65e3669cff75ef4f1d405d215e6dcdffb4c5bcdff531422e3ab0",
+      "skillPath": "skills/hyperframes-cli/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-registry": {
+      "computedHash": "6ac664d7d7f2ffdf299136cffb1a9bbebe21fd2b9afa8e6f44cf0c7a2d3df3b6",
+      "skillPath": "skills/hyperframes-registry/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "kie-models": {
+      "computedHash": "319f63fd6cb76a5c13d58dc521b3679cd7818f7f3fd92adb37772321aa596fb1",
+      "installMode": "copy",
+      "source": "kie.ai",
+      "sourceType": "well-known",
+      "sourceUrl": "https://kie.ai",
+      "wellKnownDigest": "sha256:58c080444e898c54ec0c0830b8f2a674d519020fcc211ae70a500f953d87b3a3"
+    },
+    "media-use": {
+      "computedHash": "6577d52ec86706ab2b0fbd56ca0489d6d4a76e1459481ac08c60a1fbbd9c988b",
+      "skillPath": "skills/media-use/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "motion-design": {
+      "computedHash": "bf661a366f1a51e6ccee48f1b3addbc2e5b1bf69321d99157619fd4a52c1e0d7",
+      "skillPath": "skills/motion-design/SKILL.md",
+      "source": "LottieFiles/motion-design-skill",
+      "sourceType": "github"
+    },
+    "motionmaxxing": {
+      "commit": "8c8ec0f2a6f6c9a0da15cd24f7b1298ab298368c",
+      "computedHash": "7b72654564c77dc2c0faee415835589529bc38aa6ae0d9e1100a51fed2c26d3e",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "Tejashmakwana/motionmaxxing",
+      "sourceType": "github"
+    },
+    "real-sound": {
+      "commit": "613c86743cc912c1dbbbf7a8c54ac472184b5b05",
+      "computedHash": "0caed483c0c11a7b3dcc7e449d2856a1845a9ea13251f2708ff0e9c4397045fb",
+      "installMode": "copy",
+      "skillPath": "skills/real-sound/SKILL.md",
+      "source": "Leonxlnx/earshot",
+      "sourceType": "github"
+    },
+    "threejs-animation": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "2686d953e17a59121254760b34b3af59c861a29fac28cd5f40f9b054e916ccfb",
+      "skillPath": "skills/threejs-animation/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-asset-pipeline": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "9187f3f4ccb4961ed13a903a351e8acc84fd3a8fb270d303b38d88f951f4797e",
+      "skillPath": "skills/threejs-asset-pipeline/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-fundamentals": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "268a79c9d3f35bd7deffc65293f4bd1bcc141b496c69b0f67e9886fc28def4b2",
+      "skillPath": "skills/threejs-fundamentals/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-geometry": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "4762a54ba7a32357b80135b0c33cca56cccfb708c1e23d2f8aabd3bd8acc8a95",
+      "skillPath": "skills/threejs-geometry/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-interaction": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "160f06e61488f74734eaf75ef51e8a55624777e3ffa3d6a0fd4f325813ceff87",
+      "skillPath": "skills/threejs-interaction/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-lighting": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "025264a0e58480fe4a573391d8e7cba119f45ea1a35643a8d938fa44cc8df42e",
+      "skillPath": "skills/threejs-lighting/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-loaders": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "9947526431eff5a4e0b3f813ad1c701daf50cbdfeb3c50d116af697e87e8bdbd",
+      "skillPath": "skills/threejs-loaders/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-materials": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "138b23dd0b365bc6ee2f20eebcf1fcfb426b6acaeeda18c57c88039f8628d9aa",
+      "skillPath": "skills/threejs-materials/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-performance": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "edc078cf2cb729eb4a808ee3c202f4bdbda40a0beb6e34f2cf7b1f5003f11783",
+      "skillPath": "skills/threejs-performance/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-postprocessing": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "d64cfe3bd54fe32a7267aa833bdfb320504747576ddc96500e44767792720e86",
+      "skillPath": "skills/threejs-postprocessing/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-react-three-fiber": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "68a27f2c540653a732e8339b35a51d135fc26acbd9a4258e02cc301e2290f594",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-shaders": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "4ba49c86b4233fb1fb4321509fd7baefaf05fa139c6ce6090a8ef5096616f38d",
+      "skillPath": "skills/threejs-shaders/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-textures": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "c9d53239206d8d152de16bfa630760f289616c86c43b47e94599be3b19c32d05",
+      "skillPath": "skills/threejs-textures/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "video-explainer": {
+      "commit": "0bf5a6907661d49cd093d2124a5da7a023ea9dec",
+      "computedHash": "b190a158c2773e312ca7cd2145096b4bd25a935f253e2c38f4119a191d70ddb5",
+      "installMode": "copy",
+      "skillPath": "skills/video-explainer/SKILL.md",
+      "source": "petergyang/video-explainer",
+      "sourceType": "github"
+    },
+    "video-short": {
+      "commit": "2185c06f7b8eca62aac83c7426e043d37b8a09e2",
+      "computedHash": "17a7e42db2dc87ce8ae587079f45d4f2c0a05dd9148b68b0914d8830930f29df",
+      "installMode": "copy",
+      "skillPath": "skills/video-short/SKILL.md",
+      "source": "petergyang/video-short",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

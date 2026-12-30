@@ -1010,6 +1010,18 @@ abstract class AppLocalizations {
   /// **'دور {name}'**
   String snakesTurn(String name);
 
+  /// No description provided for @snakesWhatSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحرف ده بيتنطق إزاي؟'**
+  String get snakesWhatSound;
+
+  /// No description provided for @snakesWhichSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهي حرف بيتنطق كده؟'**
+  String get snakesWhichSound;
+
   /// No description provided for @snakesWhatName.
   ///
   /// In ar, this message translates to:

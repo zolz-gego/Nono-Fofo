@@ -22,8 +22,10 @@
   const GAP = 0.15; // pen lift between two items (s)
   const PAD = 0.45; // after a beat (s)
   const PAUSE = 1.3; // empty moment before the recap and before the end card (s)
-  const FONTS = {ar: 'BalooBhaijaan2', en: 'Baloo2', cop: 'AvvaShenouda'};
-  const WEIGHT = {ar: 700, en: 700, cop: 400};
+  const FONTS = {ar: 'BalooBhaijaan2', en: 'Baloo2', cop: 'AvvaShenouda', gr: 'Comfortaa'};
+  const WEIGHT = {ar: 700, en: 700, cop: 400, gr: 700};
+  const GREEN = '#2f9e5b';
+  const GOLD = '#e8a917';
 
   // The path data of an icon body (every <path d>; Tabler icons also use lines, circles and rects).
   function iconPath(icon) {
@@ -56,6 +58,9 @@
     const cues = [];
     const rtl = data.lang === 'ar';
     const take = data.take;
+    const fx = !!data.fx; // scenes, pop-ins, highlights and camera drift (see `place`)
+    const shakes = [];
+    let fxEnd = 0;
 
     let cursor = 0;
     let line = {i: 0, say: '', a0: 0, t: 0}; // the beat being drawn
@@ -75,10 +80,11 @@
       drawAt = Math.max(drawAt, saidAt(c) - lead);
     };
     // Spelling: the k-th letter is written when the narrator starts naming it,
-    // i.e. at the phrase holding the k-th "بيقول" (after the "..." or ":" before it).
+    // i.e. at the phrase holding the k-th "بيقول" / "بيتقال" (after the "..." or ":" before it).
     const waitForLetter = (k) => {
       let c = -1;
-      for (let n = 0; n <= k; n++) c = line.say.indexOf('بيقول', c + 1);
+      const says = line.say.includes('بيتقال') ? 'بيتقال' : 'بيقول';
+      for (let n = 0; n <= k; n++) c = line.say.indexOf(says, c + 1);
       if (c < 0) return;
       const before = line.say.slice(0, c);
       let from = Math.max(before.lastIndexOf('...') + 3, before.lastIndexOf(':') + 1, 0);
@@ -95,34 +101,41 @@
       return ops.length - 1;
     };
 
+    // An item that plays on its own clock, without the pen: {start, dur}.
+    const free = (f, dur) => {
+      fxEnd = Math.max(fxEnd, f.start + dur);
+      return {start: f.start, dur};
+    };
+
     // Text centred on (cx, cy); `max` shrinks it to fit a width. `mark` = Avva key drawn in red.
     const text = (s, script, size, cx, cy, color = INK, opts = {}) => {
       const dur = opts.dur ?? Math.min(1.8, 0.4 + 0.07 * s.length * Math.sqrt(size / 100));
-      let w = env.width(s, script, size);
-      if (opts.max && w > opts.max) {
+      const space = opts.space ?? 0; // extra room between the letters
+      let w = env.width(s, script, size) + space * (s.length - 1);
+      if (opts.max && w > opts.max && !space) {
         size *= opts.max / w;
         w = opts.max;
       }
       const h = size * 1.25;
       const dir = script === 'ar' ? 'rtl' : 'ltr';
       const spans = opts.mark ? [...s].map((c) => ({text: c, color: c === opts.mark ? RED : color})) : [{text: s, color}];
-      const op = addOp({kind: 'text', x: cx - w / 2, y: cy - h / 2, w, h, dir, chars: s.length, dur, tool: opts.tool ?? 'marker'});
-      items.push({kind: 'text', op, x: cx - w / 2, y: cy - h / 2, w, h, font: FONTS[script], size, weight: WEIGHT[script], dir, spans});
+      const when = opts.free ? free(opts.free, dur) : {op: addOp({kind: 'text', x: cx - w / 2, y: cy - h / 2, w, h, dir, chars: s.length, dur, tool: opts.tool ?? 'marker'})};
+      items.push({kind: 'text', ...when, ...opts.look, x: cx - w / 2, y: cy - h / 2, w, h, font: FONTS[script], size, weight: WEIGHT[script], dir, spans, space});
       return {x: cx - w / 2, y: cy - h / 2, w, h};
     };
 
-    const stroke = (d, color, w, dur) => {
-      const op = addOp({kind: 'path', d, len: env.pathLen(d), ox: 0, oy: 0, scale: 1, dur, tool: 'marker'});
-      items.push({kind: 'stroke', op, d, color, width: w});
+    const stroke = (d, color, w, dur, opts = {}) => {
+      const when = opts.free ? free(opts.free, dur) : {op: addOp({kind: 'path', d, len: env.pathLen(d), ox: 0, oy: 0, scale: 1, dur, tool: 'marker'})};
+      items.push({kind: 'stroke', ...when, ...opts.look, d, color, width: w});
     };
 
-    const icon = (id, x, y, size) => {
+    const icon = (id, x, y, size, dur = 1.8, look = {}) => {
       const ic = data.icons[id];
       if (!ic) return;
       const d = iconPath(ic);
       const scale = size / ic.size;
-      const op = addOp({kind: 'path', d, len: env.pathLen(d), ox: x, oy: y, scale, dur: 1.8, tool: 'marker'});
-      items.push({kind: 'icon', op, x, y, size, icon: ic, d});
+      const op = addOp({kind: 'path', d, len: env.pathLen(d), ox: x, oy: y, scale, dur, tool: 'marker'});
+      items.push({kind: 'icon', op, ...look, bounce: fx, sway: look.sway ?? (fx ? 2.5 : 0), x, y, size, icon: ic, d});
     };
 
     // A wobbly hand-drawn underline from x0 to x1 at y.
@@ -131,8 +144,12 @@
     let panel = '';
     // Panels in board order: letter, facts, then one per word section, or with
     // `screens: true` one per word (+ one for the section's note). 2 columns for
-    // up to 4 panels, else 3; the end card sits centred under them.
-    const names = ['letter', 'facts'];
+    // up to 4 panels, else 3; the end card sits centred under them. Arabic boards
+    // run right to left: each row starts on the right, like reading.
+    // A fact with `items` is a scene on its own screen.
+    const names = ['letter'];
+    data.facts.forEach((f, i) => f.items && names.push(`f${i}`));
+    if (data.facts.some((f) => !f.items && f.panel !== 'letter')) names.push('facts');
     data.sections.forEach((sec, si) => {
       if (!sec.screens) names.push(`s${si}`);
       else {
@@ -140,21 +157,23 @@
         if (sec.note) names.push(`s${si}n`);
       }
     });
-    const COLS = names.length <= 4 ? 2 : 3;
+    if (data.recap.items) names.push('recap');
+    const COLS = names.length <= 4 ? 2 : names.length > 12 ? 5 : 3;
     const ROWS = Math.ceil(names.length / COLS);
-    const P = Object.fromEntries(names.map((n, i) => [n, {x: (i % COLS) * PANEL_W, y: Math.floor(i / COLS) * PANEL_H}]));
+    const P = Object.fromEntries(names.map((n, i) => [n, {x: (rtl ? COLS - 1 - (i % COLS) : i % COLS) * PANEL_W, y: Math.floor(i / COLS) * PANEL_H}]));
     P.end = {x: ((COLS - 1) * PANEL_W) / 2, y: ROWS * PANEL_H};
     const BOARD_W = COLS * PANEL_W;
     const BOARD_H = (ROWS + 1) * PANEL_H;
     // the recap view shows every panel, its top at y 150 and its bottom above the caption (~1560)
-    const allS = COLS === 2 ? 0.37 : Math.min(1080 / BOARD_W, 1390 / (ROWS * PANEL_H));
-    const camOf = (p) => (p === 'all' ? {cx: BOARD_W / 2, cy: 810 / allS, s: allS} : {cx: P[p].x + PANEL_W / 2, cy: P[p].y + PANEL_H / 2, s: 1});
+    const allS = COLS === 2 ? 0.37 : Math.min((fx ? 1040 : 1080) / BOARD_W, 1390 / (ROWS * PANEL_H));
+    const camOf = (p) => (p === 'all' ? {cx: BOARD_W / 2, cy: fx ? (ROWS * PANEL_H) / 2 + 60 / allS : 810 / allS, s: allS} : {cx: P[p].x + PANEL_W / 2, cy: P[p].y + PANEL_H / 2, s: 1});
 
-    const beat = (say, to, draw) => {
+    // `lead`: the pen starts this long before the voice; `tail`: a still moment after it.
+    const beat = (say, to, draw, {lead = 0, tail = 0} = {}) => {
       const camAt = t;
       if (to !== panel) {
         if (panel) {
-          cams.push({t, ...camOf(panel)}, {t: t + PAN, ...camOf(to)});
+          cams.push({...(fx ? cams[cams.length - 1] : camOf(panel)), t, lin: false}, {t: t + PAN, ...camOf(to), hop: fx && to !== 'all' && panel !== 'all'});
           cues.push({t, sfx: 'mg_whoosh_in', volume: 0.35});
           t += PAN * 0.75;
         } else {
@@ -163,21 +182,117 @@
         panel = to;
       }
       const [a0, a1, li] = piece(say);
+      drawAt = Math.max(drawAt, t + 0.1);
+      t += lead;
       line = {i: li, say, a0, t};
       clips.push({from: t, a0, a1});
-      drawAt = Math.max(drawAt, t + 0.1);
       const firstOp = ops.length;
+      const firstItem = items.length;
       draw(P[to === 'all' ? 'letter' : to]);
       const mine = ops.slice(firstOp);
       beats.push({say, cam: to === panel && camAt === t ? null : camAt, voice: [t, t + a1 - a0], draw: mine.length ? [mine[0].start, mine[mine.length - 1].start + mine[mine.length - 1].dur] : null});
-      t = Math.max(t + (a1 - a0), drawAt) + PAD;
+      items.slice(firstItem).forEach((it) => (it.panel ??= to === 'all' ? 'letter' : to));
+      t = Math.max(t + (a1 - a0), drawAt, fx ? fxEnd : 0) + PAD + tail;
+      if (fx && panel !== 'all') {
+        // a slow push-in, so the picture never freezes
+        const c = cams[cams.length - 1];
+        if (t > c.t) cams.push({...c, t, hop: false, lin: true, s: Math.min(1.05, c.s + 0.004 * (t - c.t))});
+      }
     };
 
     const L = data.letter;
     const [say1, say2, say3] = data.intro.say;
     const AR = rtl ? 'ar' : 'en';
     let letterBox = {x: 0, y: 0, w: 0, h: 0};
-    const hue = (c) => (c === 'red' ? RED : c === 'blue' ? BLUE : INK);
+    const hue = (c) => ({red: RED, blue: BLUE, green: GREEN, gold: GOLD, grey: GRAPHITE})[c] ?? (c && c[0] === '#' ? c : INK);
+
+    // A free layout: items at (x, y) of a panel, each on its cue. `at` = the words
+    // it waits for (`nth` match, + `delay` s), or `t` = seconds after the voice starts.
+    // Written by the pen: text, icon, stroke, drawing. On their own: anything with
+    // `pop` (springs in) or `free` (wipes in), emoji, morph, count, glow, rays, confetti.
+    // Any item: `sfx` + `vol`, `sway` (idle rocking, degrees), `pulse` (words it beats on),
+    // `off` (words it leaves on).
+    const cue = (sub, k = 0) => {
+      let c = -1;
+      for (let n = 0; n <= k; n++) c = line.say.indexOf(sub, c + 1);
+      if (c < 0) throw new Error(`"${sub}" is not in the line "${line.say}"`);
+      return saidAt(c);
+    };
+    const shift = (d, o) => d.replace(/(-?\d+(?:\.\d+)?)\s*[ ,]\s*(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${(o.x + +x).toFixed(1)} ${(o.y + +y).toFixed(1)}`);
+    const place = (list, o) => {
+      for (const e of list ?? []) {
+        const own = e.pop || e.free || ['emoji', 'morph', 'count', 'glow', 'rays', 'confetti', 'shake', 'sfx'].includes(e.k);
+        const when = e.at ? cue(e.at, e.nth) + (e.delay ?? 0) : e.t != null ? line.t + e.t : drawAt + (e.delay ?? 0);
+        if (!own && (e.at || e.t != null)) drawAt = Math.max(drawAt, when - 0.05);
+        const start = own ? when : drawAt;
+        const look = {pop: !!e.pop, sway: e.sway, rot: e.rot, pulse: (e.pulse ?? []).map((w) => (Array.isArray(w) ? cue(...w) : cue(w))), under: e.behind, off: e.off ? cue(e.off) + (e.offDelay ?? 0) : undefined, cut: e.cut};
+        const opts = {look, ...(own ? {free: {start}} : {})};
+        const x = o.x + (e.x ?? 540);
+        const y = o.y + (e.y ?? 960);
+        if (e.sfx) cues.push({t: start, sfx: e.sfx, volume: e.vol ?? 0.25});
+        if (e.k === 'text') {
+          const b = text(e.t_ ?? e.text, e.s ?? 'ar', e.size ?? 120, x, y, hue(e.c), {...opts, max: e.max ?? 960, mark: e.mark, dur: e.dur ?? (e.pop ? 0.45 : undefined)});
+          if (e.under) stroke(`M${b.x + b.w + 10} ${b.y + b.h - 4} Q${x} ${b.y + b.h + 12} ${b.x - 10} ${b.y + b.h - 8}`, RED, 9, 0.35);
+          if (e.box) stroke(`M${b.x + b.w + 34} ${b.y + 2} L${b.x - 30} ${b.y - 6} L${b.x - 34} ${b.y + b.h + 6} L${b.x + b.w + 30} ${b.y + b.h + 10} L${b.x + b.w + 40} ${b.y - 10}`, RED, 10, 0.8);
+        } else if (e.k === 'icon') {
+          icon(e.id, x - e.size / 2, y - e.size / 2, e.size, e.dur ?? 1.3, look);
+        } else if (e.k === 'stroke') {
+          stroke(shift(e.d, o), hue(e.c), e.w ?? 12, e.dur ?? 0.8, {...opts, look: {...look, dash: e.dash, alpha: e.alpha}});
+        } else if (e.k === 'emoji') {
+          items.push({kind: 'emoji', ...free({start}, e.dur ?? 0.45), ...look, pop: true, x: x - e.size / 2, y: y - e.size / 2, size: e.size, icon: data.icons[e.id], keys: e.keys});
+          if (e.keys) fxEnd = Math.max(fxEnd, start + e.keys[e.keys.length - 1].t);
+        } else if (e.k === 'morph') {
+          items.push({kind: 'morph', ...free({start}, e.dur ?? 0.8), ...look, from: shift(e.from, o), to: shift(e.to, o), c0: hue(e.c0), c1: hue(e.c1), width: e.w ?? 40});
+        } else if (e.k === 'count') {
+          items.push({kind: 'count', ...free({start}, e.dur ?? 1), ...look, pop: false, x, y, size: e.size, color: hue(e.c), to: e.to});
+        } else if (e.k === 'glow') {
+          items.push({kind: 'glow', ...free({start}, 0.25), ...look, x, y, w: e.w, h: e.h, end: e.until ? cue(e.until) : Infinity, color: e.c});
+        } else if (e.k === 'rays') {
+          items.push({kind: 'rays', ...free({start}, 1), ...look, x, y, r: e.r ?? 520, color: e.c ?? '#ffd45e'});
+        } else if (e.k === 'confetti') {
+          items.push({kind: 'confetti', start, dur: 2, x, y, n: e.n ?? 46, power: e.power ?? 1});
+        } else if (e.k === 'shake') {
+          shakes.push({t: start, dur: e.dur ?? 0.45, amp: e.amp ?? 14});
+        } else if (e.k === 'drawing') {
+          drawing(e, o);
+        }
+      }
+    };
+
+    // A line drawing (data.drawings[id]: paths, line and colour pictures): the pen runs
+    // along its lines, then the colours spread out from (cx, cy).
+    const drawing = (e, o) => {
+      const dr = data.drawings[e.id];
+      const k = e.w / dr.w;
+      const [x, y] = [o.x + e.x, o.y + e.y];
+      const lens = dr.paths.map((p) => p.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0));
+      const total = lens.reduce((a, b) => a + b, 0);
+      // the pen's own way: the average of a stretch of line, or it would jitter between short lines
+      const N = Math.round(e.dur * 30);
+      const raw = Array.from({length: N + 1}, () => [0, 0, 0]);
+      let run = 0;
+      dr.paths.forEach((p, i) => {
+        p.forEach((q, j) => {
+          const b = raw[Math.round(((run + (lens[i] * j) / Math.max(1, p.length - 1)) / total) * N)];
+          b[0] += q[0];
+          b[1] += q[1];
+          b[2] += 1;
+        });
+        run += lens[i];
+      });
+      let last = dr.paths[0][0];
+      const mid = raw.map((b) => (last = b[2] ? [b[0] / b[2], b[1] / b[2]] : last));
+      const pts = mid.map((_, i) => {
+        const near = mid.slice(Math.max(0, i - 2), i + 3);
+        return [x + (near.reduce((a, q) => a + q[0], 0) / near.length) * k, y + (near.reduce((a, q) => a + q[1], 0) / near.length) * k];
+      });
+      const op = addOp({kind: 'poly', pts, dur: e.dur, tool: 'marker'});
+      const ink = ops[op];
+      const wash = {start: ink.start + e.dur * 0.92, dur: 1.4};
+      fxEnd = Math.max(fxEnd, wash.start + wash.dur);
+      items.push({kind: 'drawing', op, x, y, w: e.w, h: dr.h * k, src: dr, lens, total, wash, centre: e.centre ?? [50, 50]});
+      cues.push({t: wash.start, sfx: 'mg_sparkle', volume: 0.25});
+    };
 
     // One fact row: its parts side by side in reading order, plus any box / bar.
     // `join`: no gap before this part (e.g. one letter of a word in another colour);
@@ -235,20 +350,23 @@
     // the letter: capital first (the hook), then its name, its rank, its two forms
     beat(say1, 'letter', (o) => {
       letterBox = text(L.capital, 'cop', 480, o.x + 310, o.y + 540, INK, {dur: 1.6});
-      const n = text(rtl ? L.name.ar : L.name.en, AR, 170, o.x + 520, o.y + 1080);
+      const n = text(data.intro.name ?? (rtl ? L.name.ar : L.name.en), AR, 170, o.x + 520, o.y + 1080);
       underline(n.x - 10, n.x + n.w + 10, n.y + n.h - 6);
+      place(data.intro.extras?.[0], o);
     });
     beat(say2, 'letter', (o) => {
       text(data.intro.rank, AR, 90, o.x + 520, o.y + 1260, BLUE);
+      place(data.intro.extras?.[1], o);
     });
     beat(say3, 'letter', (o) => {
       text(data.intro.capital, AR, 72, o.x + 310, o.y + 860, BLUE);
       text(L.small, 'cop', 480, o.x + 740, o.y + 540, INK, {dur: 1.3});
       text(data.intro.small, AR, 72, o.x + 740, o.y + 860, BLUE);
+      place(data.intro.extras?.[2], o);
     });
 
     // more about the letter: under its name, then on its own panel, shrunk to stay above the caption
-    const onFacts = data.facts.filter((f) => f.panel !== 'letter');
+    const onFacts = data.facts.filter((f) => f.panel !== 'letter' && !f.items);
     // a hand-writing fact keeps its own size; the rows shrink around it (and start higher)
     const hasHand = onFacts.some((f) => f.hand);
     const FTOP = hasHand ? 190 : 330;
@@ -258,30 +376,63 @@
     const fit = Math.min(1, (1540 - FTOP - handH - FGAP * (onFacts.length - 1)) / rowsH);
     let factY = FTOP;
     let letterY = 1360;
-    for (const f of data.facts) {
+    for (const [i, f] of data.facts.entries()) {
+      if (f.items) {
+        beat(f.say, `f${i}`, (o) => place(f.items, o), f);
+        continue;
+      }
       beat(f.say, f.panel === 'letter' ? 'letter' : 'facts', (o) => {
         if (f.panel === 'letter') letterY = factRows(f, o.x + 520, o.y + letterY) + 40;
         else factY = factRows({...f, size: (f.size ?? 120) * fit}, o.x + 500, o.y + factY) + (hasHand ? FGAP : 110 * fit);
       });
     }
 
-    // A Coptic word written letter by letter, each when the narrator names it, with
-    // (pencil) the Arabic letter it sounds like under it. Returns the word's box.
+    // A Coptic word: the whole word is written first (the taught letter in red), then,
+    // as the narrator names each letter, the Arabic letter it sounds like is pencilled
+    // under it. Returns the word's box.
     const spelled = (w, size, cx, cy, maxW) => {
       let ws = w.spell.map((k) => env.width(k, 'cop', size));
-      let total = ws.reduce((a, b) => a + b, 0);
+      // the sounds under narrow letters (e.g. ⲃⲓⲥ) would touch and read as one Arabic
+      // word, so the Coptic letters are spaced out until every sound stands alone
+      const ss = w.spell.map((_, i) => (w.sounds && w.sounds[i] ? env.width(w.sounds[i], 'ar', size * 0.42) : 0));
+      let space = 0;
+      for (let i = 1; i < ws.length; i++) {
+        if (ss[i - 1] && ss[i]) space = Math.max(space, (ss[i - 1] + ss[i]) / 2 + size * 0.16 - (ws[i - 1] + ws[i]) / 2);
+      }
+      let total = ws.reduce((a, b) => a + b, 0) + space * (ws.length - 1);
       if (total > maxW) {
-        size *= maxW / total;
-        ws = ws.map((x) => (x * maxW) / total);
+        const k = maxW / total;
+        size *= k;
+        space *= k;
+        ws = ws.map((x) => x * k);
         total = maxW;
       }
+      text(w.spell.join(''), 'cop', size, cx, cy, INK, {mark: L.small, max: maxW, space, dur: Math.min(1.2, 0.3 + 0.12 * w.spell.length)});
       let x = cx - total / 2;
+      const cards = []; // `names`: a big card of the letter being named, where the drawing will be
+      const under = fx && /[rf42yx]/.test(w.spell.join('')) ? 0.98 : 0.78; // clear of long tails (ⲣ, ϥ…)
+      let lit = null; // the highlight behind the letter being named
       w.spell.forEach((k, i) => {
         waitForLetter(i);
-        text(k, 'cop', size, x + ws[i] / 2, cy, k === L.small ? RED : INK, {dur: 0.35});
-        if (w.sounds && w.sounds[i]) text(w.sounds[i], 'ar', size * 0.42, x + ws[i] / 2, cy + size * 0.78, k === L.small ? RED : GRAPHITE, {dur: 0.3, tool: 'pencil'});
-        x += ws[i];
+        if (fx) {
+          if (lit) lit.end = drawAt;
+          lit = {kind: 'glow', start: drawAt, dur: 0.2, x: x + ws[i] / 2, y: cy + size * 0.2, w: ws[i] + size * 0.22, h: size * 1.95, end: Infinity};
+          items.push(lit);
+          if (w.names) {
+            for (const c of cards.splice(0)) c.off = drawAt;
+            const hue1 = k === L.small ? RED : BLUE;
+            const opt = {free: {start: drawAt}, look: {pop: true, cut: true}, dur: 0.45};
+            text(k, 'cop', /[rf42y]/.test(k) ? 330 : 430, cx, cy + 450, hue1, opt);
+            text(w.names[i], 'ar', 120, cx, cy + 800, hue1, opt);
+            cards.push(...items.slice(-2));
+          }
+          cues.push({t: drawAt, sfx: 'mg_word_tick', volume: 0.12});
+        }
+        if (w.sounds && w.sounds[i]) text(w.sounds[i], 'ar', size * 0.42, x + ws[i] / 2, cy + size * under, k === L.small ? RED : GRAPHITE, {dur: 0.3, tool: 'pencil'});
+        x += ws[i] + space;
       });
+      if (lit) lit.end = cue('...', (line.say.match(/\.\.\./g) || []).length - 1) + 0.1;
+      for (const c of cards) c.off = lit.end;
       return {size, total};
     };
     // after the spelling, the narrator says the whole word (after the last "...")
@@ -291,12 +442,13 @@
     const wordScreen = (sec, si, w, wi) => {
       const id = `s${si}w${wi}`;
       const COP_Y = 520;
-      const ICON_Y = 960;
+      const ICON_Y = fx ? 985 : 960;
+      const big = fx ? (/[rf42yx]/.test(w.spell.join('')) ? 235 : 265) : 210;
       const AR_Y = 1290;
       const MEAN_Y = 1440;
       const IC = 400;
       const pop = () => cues.push({t: drawAt - GAP, sfx: 'mg_keyword_pop', volume: 0.25});
-      const drawIcon = (o) => icon(w.icon, o.x + 540 - IC / 2, o.y + ICON_Y - IC / 2, IC);
+      const drawIcon = (o, dur) => icon(w.icon, o.x + 540 - IC / 2, o.y + ICON_Y - IC / 2, IC, dur);
       if (sec.group === 'ar') {
         beat(w.say, id, (o) => {
           drawIcon(o);
@@ -305,21 +457,24 @@
         });
         if (w.spellSay) {
           beat(w.spellSay, id, (o) => {
-            spelled(w, 210, o.x + 540, o.y + COP_Y, 900);
+            spelled(w, big, o.x + 540, o.y + COP_Y - (fx ? 20 : 0), 900);
             waitForWord();
             text(w.word, 'ar', 150, o.x + 540, o.y + AR_Y, INK, {max: 900});
             pop();
+            place(w.extras, o);
           });
         }
       } else {
         beat(w.say, id, (o) => {
-          spelled(w, 210, o.x + 540, o.y + COP_Y, 900);
+          spelled(w, big, o.x + 540, o.y + COP_Y - (fx ? 20 : 0), 900);
           waitForWord();
           text(w.ar, 'ar', 140, o.x + 540, o.y + AR_Y, INK, {max: 900});
+          // the drawing follows the word straight away, so the line ends with its meaning
+          drawIcon(o, 1.3);
           if (line.say.includes('يعني')) waitFor('يعني', 0, 0);
-          drawIcon(o);
           if (w.meaning) text(w.meaning, 'ar', 110, o.x + 540, o.y + MEAN_Y, BLUE, {max: 900});
           pop();
+          place(w.extras, o);
         });
       }
     };
@@ -340,6 +495,7 @@
               const tt = text(note.title, AR, 120, o.x + 540, o.y + 300, BLUE);
               underline(tt.x - 10, tt.x + tt.w + 10, tt.y + tt.h - 10);
             }
+            if (note.items) return place(note.items, o);
             const sz = note.size ?? 130;
             let y = o.y + 960 - ((note.rows.length - 1) * sz * 1.7) / 2;
             note.rows.forEach((r) => {
@@ -427,8 +583,8 @@
 
     // a breath, then the recap: zoom out over the whole board and circle the letter
     t = Math.max(t, drawAt) + PAUSE;
-    beat(data.recap.say, 'all', () => {
-      const cx = 525;
+    beat(data.recap.say, 'all', (o) => {
+      const cx = o.x + 525; // the letter panel (on the right on Arabic boards)
       const cy = letterBox.y + letterBox.h / 2 + 10;
       const [rx, ry] = [480, 340];
       const pts = Array.from({length: 41}, (_, i) => {
@@ -436,9 +592,20 @@
         const k = 1 + 0.04 * Math.sin(i * 0.7);
         return `${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`;
       });
-      stroke(`M${pts.join(' L')}`, RED, 14, 1.1);
+      stroke(`M${pts.join(' L')}`, RED, data.recap.items ? 34 : 14, 1.1);
       cues.push({t: drawAt, sfx: 'mg_sparkle', volume: 0.3});
-    });
+      if (data.recap.items) {
+        // then dive into the last screen for the summary
+        const at = Math.max(drawAt, cue(data.recap.dive));
+        const first = items.length;
+        cams.push({...cams[cams.length - 1], t: at}, {t: at + PAN, ...camOf('recap')});
+        cues.push({t: at, sfx: 'mg_whoosh_in', volume: 0.35});
+        drawAt = at + PAN * 0.8;
+        panel = 'recap';
+        place(data.recap.items, P.recap);
+        items.slice(first).forEach((it) => (it.panel = 'recap'));
+      }
+    }, data.recap);
 
     // another breath, then the end card
     t = Math.max(t, drawAt) + PAUSE;
@@ -446,9 +613,10 @@
       text(data.end.text, AR, 125, o.x + 500, o.y + 680, INK, {max: 820});
       const op = addOp({kind: 'text', x: o.x + 340, y: o.y + 860, w: 320, h: 320, dir: 'ltr', chars: 6, dur: 0.9});
       items.push({kind: 'image', op, x: o.x + 340, y: o.y + 860, w: 320, h: 320, src: data.logo});
+      place(data.end.extras, o);
     });
 
-    return {items, ops, clips, beats, cams, cues, size: {w: BOARD_W, h: BOARD_H}, duration: Math.max(t, drawAt) + 1.4};
+    return {items, ops, clips, beats, cams, cues, shakes, panels: P, size: {w: BOARD_W, h: BOARD_H}, duration: Math.max(t, drawAt) + 1.4};
   }
 
   // ------------------------------------------------------------ playback (browser)
@@ -464,8 +632,10 @@
       const b = cams[i];
       if (sec < b.t) {
         if (sec <= a.t || (a.cx === b.cx && a.cy === b.cy && a.s === b.s)) return a;
-        const k = ease((sec - a.t) / (b.t - a.t));
-        return {cx: a.cx + (b.cx - a.cx) * k, cy: a.cy + (b.cy - a.cy) * k, s: a.s + (b.s - a.s) * k};
+        const u = (sec - a.t) / (b.t - a.t);
+        const k = b.lin ? u : ease(u);
+        const dip = b.hop ? 1 - 0.14 * Math.sin(Math.PI * k) : 1; // pull back a little on the way
+        return {cx: a.cx + (b.cx - a.cx) * k, cy: a.cy + (b.cy - a.cy) * k, s: (a.s + (b.s - a.s) * k) * dip};
       }
       c = b;
     }
@@ -479,6 +649,11 @@
       const x = op.dir === 'rtl' ? op.x + op.w * (1 - p) : op.x + op.w * p;
       const wave = Math.sin(p * Math.PI * 2 * Math.max(2, op.chars * 1.3));
       return {x, y: op.y + op.h * (0.52 + 0.2 * wave)};
+    }
+    if (op.kind === 'poly') {
+      const f = p * (op.pts.length - 1);
+      const [a, b] = [op.pts[Math.floor(f)], op.pts[Math.ceil(f)]];
+      return {x: a[0] + (b[0] - a[0]) * (f % 1), y: a[1] + (b[1] - a[1]) * (f % 1)};
     }
     const q = pathAt(op.d, Math.min(op.len, p * op.len));
     return {x: op.ox + q.x * op.scale, y: op.oy + q.y * op.scale};
@@ -532,6 +707,23 @@
     '<rect x="-17" y="-372" width="34" height="34" fill="#b9bcc2"/><rect x="-17" y="-364" width="34" height="5" fill="#9a9da3"/><rect x="-17" y="-352" width="34" height="5" fill="#9a9da3"/>' +
     '<rect x="-16" y="-404" width="32" height="34" rx="9" fill="#ef8fa0"/></svg>';
 
+  // Springs past 1 and settles.
+  const spring = (p) => (p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(p * 9.5));
+
+  // The look every item shares: pop-in, idle rocking, beats, leaving.
+  function pose(it, p, sec) {
+    let s = it.pop ? Math.max(0, spring(p)) : 1;
+    for (const b of it.pulse ?? []) if (sec > b && sec < b + 0.6) s *= 1 + 0.28 * Math.sin(((sec - b) / 0.6) * Math.PI);
+    if (it.bounce && p >= 0.8) {
+      const q = (p - 0.8) / 0.2;
+      s *= 1 + 0.1 * Math.sin(Math.min(1, q) * Math.PI);
+    }
+    const settled = p >= 1 ? 1 : 0;
+    const r = (it.rot ?? 0) + (it.sway ? settled * it.sway * Math.sin((sec - it.t1) * 2.6) : 0);
+    const o = it.off != null && sec > it.off ? (it.cut ? 0 : clamp(1 - (sec - it.off) / 0.25)) : 1;
+    return {s, r, o: o * (it.pop ? clamp(p * 6) : 1)};
+  }
+
   // Builds the board's DOM inside `stage` and returns render(sec), which sets
   // every element from the time alone (seek-safe: no state carried between frames).
   function mount(stage, data) {
@@ -557,11 +749,14 @@
       if (it.kind === 'text') {
         const pad = it.h * 0.35;
         const el = document.createElement('div');
-        el.style.cssText = `position:absolute;left:${it.x - 30}px;top:${it.y - pad}px;width:${it.w + 60}px;height:${it.h + pad * 2}px;line-height:${it.h + pad * 2}px;text-align:center;white-space:nowrap;direction:${it.dir};font-family:${it.font};font-size:${it.size}px;font-weight:${it.weight};visibility:hidden`;
+        el.style.cssText = `position:absolute;left:${it.x - 30 + (it.space || 0) / 2}px;top:${it.y - pad}px;width:${it.w + 60}px;height:${it.h + pad * 2}px;line-height:${it.h + pad * 2}px;text-align:center;white-space:nowrap;direction:${it.dir};font-family:${it.font};font-size:${it.size}px;font-weight:${it.weight};letter-spacing:${it.space || 0}px;visibility:hidden`;
         el.innerHTML = it.spans.map((s) => `<span style="color:${s.color}">${s.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('');
         plane.appendChild(el);
+        if (it.under) el.style.zIndex = -1;
+        it.el = el;
         return (p) => {
           el.style.visibility = p > 0 ? 'visible' : 'hidden';
+          if (it.pop) return;
           const cut = `${((1 - p) * 100).toFixed(2)}%`;
           el.style.clipPath = it.dir === 'rtl' ? `inset(0 0 0 ${cut})` : `inset(0 ${cut} 0 0)`;
         };
@@ -576,17 +771,140 @@
           el.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
         };
       }
+      if (it.kind === 'glow') {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:${it.x - it.w / 2}px;top:${it.y - it.h / 2}px;width:${it.w}px;height:${it.h}px;border-radius:${Math.min(it.w, it.h) * 0.3}px;background:${it.color ?? '#ffe071'};mix-blend-mode:multiply;visibility:hidden`;
+        plane.appendChild(el);
+        return (p, sec) => {
+          const o = Math.min(p, clamp((it.end - sec) / 0.15));
+          el.style.visibility = o > 0 ? 'visible' : 'hidden';
+          el.style.opacity = o * 0.75;
+          el.style.transform = `scale(${0.8 + 0.2 * p})`;
+        };
+      }
+      if (it.kind === 'rays') {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:${it.x - it.r}px;top:${it.y - it.r}px;width:${it.r * 2}px;height:${it.r * 2}px;border-radius:50%;z-index:-1;visibility:hidden;background:repeating-conic-gradient(${it.color} 0deg 9deg, transparent 9deg 18deg);-webkit-mask-image:radial-gradient(circle, #000 20%, transparent 70%);mask-image:radial-gradient(circle, #000 20%, transparent 70%)`;
+        plane.appendChild(el);
+        return (p, sec) => {
+          el.style.visibility = p > 0 ? 'visible' : 'hidden';
+          el.style.opacity = 0.55 * p;
+          el.style.transform = `rotate(${(sec - it.start) * 7}deg) scale(${0.6 + 0.4 * ease(p)})`;
+        };
+      }
+      if (it.kind === 'emoji') {
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${it.icon.size} ${it.icon.size}`);
+        svg.style.cssText = `position:absolute;left:${it.x}px;top:${it.y}px;width:${it.size}px;height:${it.size}px;overflow:visible;visibility:hidden`;
+        svg.innerHTML = it.icon.color || it.icon.body;
+        plane.appendChild(svg);
+        it.el = svg;
+        return (p) => (svg.style.visibility = p > 0 ? 'visible' : 'hidden');
+      }
+      if (it.kind === 'count') {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:${it.x - 500}px;top:${it.y - it.size}px;width:1000px;height:${it.size * 2}px;line-height:${it.size * 2}px;text-align:center;font-family:${FONTS.ar};font-weight:800;font-size:${it.size}px;color:${it.color};visibility:hidden`;
+        plane.appendChild(el);
+        it.el = el;
+        return (p) => {
+          el.style.visibility = p > 0 ? 'visible' : 'hidden';
+          el.textContent = String(Math.round(it.to * (1 - (1 - p) ** 3))).replace(/\d/g, (n) => '٠١٢٣٤٥٦٧٨٩'[n]);
+        };
+      }
+      if (it.kind === 'confetti') {
+        const box = document.createElement('div');
+        box.style.cssText = `position:absolute;left:${it.x}px;top:${it.y}px;visibility:hidden`;
+        const rnd = (i, k) => (((Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1) + 1) % 1;
+        const bits = Array.from({length: it.n}, (_, i) => {
+          const b = document.createElement('div');
+          const z = 14 + rnd(i, 1) * 18;
+          b.style.cssText = `position:absolute;left:0;top:0;width:${z}px;height:${z * (0.45 + rnd(i, 2) * 0.6)}px;border-radius:${rnd(i, 3) > 0.6 ? '50%' : '3px'};background:${['#ffc845', '#ff7a5c', '#6cc24a', '#2459c9', '#d63b32', '#a8dadc'][i % 6]}`;
+          box.appendChild(b);
+          const a = -Math.PI / 2 + (rnd(i, 4) - 0.5) * 2.5;
+          const v = (700 + rnd(i, 5) * 900) * it.power;
+          return {b, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: (rnd(i, 6) - 0.5) * 900, flip: 4 + rnd(i, 7) * 8};
+        });
+        plane.appendChild(box);
+        return (p, sec) => {
+          const t = sec - it.start;
+          const on = t > 0 && t < it.dur;
+          box.style.visibility = on ? 'visible' : 'hidden';
+          if (!on) return;
+          box.style.opacity = clamp((it.dur - t) / 0.6);
+          const drag = (1 - Math.exp(-2.2 * t)) / 2.2;
+          for (const q of bits) q.b.style.transform = `translate(${q.vx * drag}px, ${q.vy * drag + 620 * t * t * 0.5}px) rotate(${q.w * t}deg) scaleY(${Math.cos(t * q.flip)})`;
+        };
+      }
+      if (it.kind === 'morph') {
+        const N = 120;
+        const sample = (d) => {
+          probe.setAttribute('d', d);
+          const len = probe.getTotalLength();
+          return Array.from({length: N + 1}, (_, i) => probe.getPointAtLength((len * i) / N));
+        };
+        const [A, B] = [sample(it.from), sample(it.to)];
+        const svg = document.createElementNS(NS, 'svg');
+        svg.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;visibility:hidden';
+        svg.innerHTML = `<path fill="none" stroke-width="${it.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        plane.appendChild(svg);
+        const path = svg.firstChild;
+        const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+        const [c0, c1] = [rgb(it.c0), rgb(it.c1)];
+        return (p) => {
+          svg.style.visibility = p > 0 ? 'visible' : 'hidden';
+          const k = spring(p);
+          path.setAttribute('d', `M${A.map((a, i) => `${(a.x + (B[i].x - a.x) * k).toFixed(1)} ${(a.y + (B[i].y - a.y) * k).toFixed(1)}`).join('L')}`);
+          path.setAttribute('stroke', `rgb(${c0.map((c, i) => Math.round(c + (c1[i] - c) * clamp(p * 1.6)))})`);
+        };
+      }
+      if (it.kind === 'drawing') {
+        const box = document.createElement('div');
+        box.style.cssText = `position:absolute;left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;visibility:hidden`;
+        const {w, h, paths, line: ink, color} = it.src;
+        box.innerHTML =
+          `<img src="${color}" style="position:absolute;inset:0;width:100%;height:100%">` +
+          `<svg viewBox="0 0 ${w} ${h}" style="position:absolute;inset:0;width:100%;height:100%"><mask id="ink-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">` +
+          paths.map((q) => `<path d="M${q.map((a) => a.join(' ')).join('L')}" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" visibility="hidden"/>`).join('') +
+          `</mask><g mask="url(#ink-mask)"><image href="${ink}" width="${w}" height="${h}"/></g></svg><img src="${ink}" style="position:absolute;inset:0;width:100%;height:100%">`;
+        plane.appendChild(box);
+        const [wash, svg, full] = box.children;
+        const strokes = [...svg.querySelectorAll('mask path')];
+        const starts = [];
+        it.lens.reduce((a, l) => (starts.push(a), a + l), 0);
+        return (p, sec) => {
+          box.style.visibility = p > 0 ? 'visible' : 'hidden';
+          const k = clamp((sec - it.wash.start) / it.wash.dur);
+          wash.style.display = k > 0 ? '' : 'none';
+          wash.style.clipPath = k < 1 ? `circle(${(ease(k) * 125).toFixed(1)}% at ${it.centre[0]}% ${it.centre[1]}%)` : '';
+          svg.style.display = p < 1 ? '' : 'none'; // the finished line art takes over
+          full.style.display = p < 1 ? 'none' : '';
+          if (p >= 1 || p <= 0) return;
+          const run = p * it.total;
+          strokes.forEach((el, i) => {
+            const q = clamp((run - starts[i]) / Math.max(1, it.lens[i]));
+            el.setAttribute('visibility', q > 0 ? 'visible' : 'hidden');
+            el.setAttribute('stroke-dashoffset', 1 - q);
+          });
+        };
+      }
       if (it.kind === 'stroke') {
         const svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('width', BOARD_W);
-        svg.setAttribute('height', BOARD_H);
+        svg.setAttribute('width', data.fx ? 1 : BOARD_W);
+        svg.setAttribute('height', data.fx ? 1 : BOARD_H);
         svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;visibility:hidden';
         svg.innerHTML = `<path d="${it.d}" fill="none" stroke="${it.color}" stroke-width="${it.width}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>`;
         plane.appendChild(svg);
         const path = svg.firstChild;
+        if (it.alpha) path.setAttribute('opacity', it.alpha);
+        if (it.dash) {
+          path.removeAttribute('pathLength');
+          path.setAttribute('stroke-dasharray', it.dash);
+        }
+        it.fade = svg;
         return (p) => {
           svg.style.visibility = p > 0 ? 'visible' : 'hidden';
-          path.setAttribute('stroke-dashoffset', 1 - p);
+          if (it.dash) svg.style.opacity = p;
+          else path.setAttribute('stroke-dashoffset', 1 - p);
         };
       }
       // icon: trace the black outline, then the colour emoji fills in
@@ -600,6 +918,7 @@
         (icon.stroke ? '' : `<g class="fill">${icon.color || icon.body}</g>`) +
         `<path class="line" d="${it.d}" fill="none" stroke="${INK}" stroke-width="${icon.stroke ? 2 : 0.45}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>`;
       plane.appendChild(svg);
+      it.el = svg;
       const fillG = svg.querySelector('.fill');
       const line = svg.querySelector('.line');
       return (p) => {
@@ -620,9 +939,43 @@
     plane.appendChild(penEl);
 
     const render = (sec) => {
-      board.items.forEach((it, i) => views[i](progress(board.ops[it.op], sec)));
       const cam = camera(board.cams, sec);
-      plane.style.transform = `translate(${540 - cam.cx * cam.s}px, ${960 - cam.cy * cam.s}px) scale(${cam.s})`;
+      board.items.forEach((it, i) => {
+        const when = it.op == null ? it : board.ops[it.op];
+        let p = progress(when, sec);
+        if (data.fx) {
+          // skip what the camera can't see
+          const at = board.panels[it.panel];
+          if (at && (Math.abs(at.x + 540 - cam.cx) > 640 + 540 / cam.s || Math.abs(at.y + 960 - cam.cy) > 1060 + 960 / cam.s)) p = 0;
+        }
+        views[i](p, sec);
+        if (it.fade && it.off != null) it.fade.style.visibility = p > 0 && sec < it.off ? 'visible' : 'hidden';
+        if (it.el && (data.fx || it.pop)) {
+          it.t1 = when.start + when.dur;
+          const q = pose(it, p, sec);
+          let move = '';
+          if (it.keys) {
+            const u = sec - when.start;
+            const n = it.keys.findIndex((k) => k.t > u);
+            const b = n < 0 ? it.keys[it.keys.length - 1] : it.keys[n];
+            const a = n < 0 ? b : it.keys[Math.max(0, n - 1)];
+            const k = b === a ? 1 : (u - a.t) / (b.t - a.t);
+            const mix = (f, d = 0) => (a[f] ?? d) + ((b[f] ?? d) - (a[f] ?? d)) * k;
+            move = `translate(${mix('x')}px, ${mix('y') - (b.arc ?? 0) * 4 * k * (1 - k)}px) rotate(${mix('r')}deg) scale(${mix('s', 1)}) `;
+          }
+          it.el.style.transform = `${move}scale(${q.s}) rotate(${q.r}deg)`;
+          it.el.style.opacity = q.o;
+        }
+      });
+      let [jx, jy] = [0, 0];
+      for (const q of board.shakes) {
+        const u = (sec - q.t) / q.dur;
+        if (u > 0 && u < 1) {
+          jx += Math.sin(u * 40) * q.amp * (1 - u);
+          jy += Math.cos(u * 33) * q.amp * (1 - u);
+        }
+      }
+      plane.style.transform = `translate(${540 - cam.cx * cam.s + jx}px, ${960 - cam.cy * cam.s + jy}px) scale(${cam.s})`;
       const tip = pen(board.ops, sec, pathAt);
       const lift = 1 - tip.down;
       penEl.style.opacity = tip.show;

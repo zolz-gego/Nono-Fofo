@@ -1,10 +1,10 @@
 """Release a whiteboard letter video (HyperFrames): everything that gets posted.
 
-    tools/.venv/bin/python social/whiteboard/tools/release.py <folder> --thumb <seconds> [--story-beats 0-4] [--speed 1.5] [--story-only]
+    tools/.venv/bin/python social/whiteboard/tools/release.py <folder> [--story-beats 0-4] [--speed 1.5] [--story-only]
 
 Writes social/whiteboard/out/<folder>/:
   video.mp4      the full video, release quality (H.264 CRF 12 slow, AAC 320k)
-  thumbnail.jpg  the frame at --thumb seconds, full size
+  thumbnail.jpg  the designed cover, from videos/<folder>/cover.json (npm run cover)
   story.mp4      the hook for the story: the video's first beats (--story-beats,
                  indices of the `say` lines, default 0-4) with every silence cut
                  (only moments where the voice speaks, the pen draws or the camera
@@ -176,16 +176,18 @@ def make_story(folder, out, beats, speed):
 
 
 def main() -> None:
-    if len(sys.argv) < 2 or ("--thumb" not in sys.argv and "--story-only" not in sys.argv):
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
     folder = sys.argv[1]
+    if "--story-only" not in sys.argv and not (WHITEBOARD / "videos" / folder / "cover.json").exists():
+        sys.exit(f"no cover.json in videos/{folder}: design the thumbnail first (see the skill)")
     out = WHITEBOARD / "out" / folder
     out.mkdir(parents=True, exist_ok=True)
     if "--story-only" not in sys.argv:
         py = ROOT / "tools" / ".venv" / "bin" / "python"
         subprocess.run(["node", str(WHITEBOARD / "tools" / "build.mjs"), folder], check=True)
         subprocess.run([str(py), str(WHITEBOARD / "tools" / "render.py"), str(WHITEBOARD / "projects" / folder), str(out / "video.mp4"), "--hq"], check=True)
-        ff("-ss", opt("--thumb"), "-i", out / "video.mp4", "-frames:v", "1", "-q:v", "1", out / "thumbnail.jpg")
+        subprocess.run(["npm", "run", "cover", "--", folder, "--release"], cwd=SOCIAL / "remotion", check=True)
     lo, hi = map(int, opt("--story-beats", "0-4").split("-"))
     src, kept, length = make_story(folder, out, range(lo, hi + 1), float(opt("--speed", 1.5)))
     print(f"release -> {out}: story = the first {src:.1f} s, {kept:.1f} s kept, {length:.1f} s at {opt('--speed', 1.5)}x; now write post.md")

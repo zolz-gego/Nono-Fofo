@@ -14,7 +14,9 @@ export const KeywordCard: React.FC<{kw: Keyword; index: number; count: number; s
   const frame = useCurrentFrame() - startFrame;
   const {fps} = useVideoConfig();
   if (frame < 0) return null;
-  const p = spring({frame, fps, config: {damping: 9, stiffness: 170, mass: 0.7}});
+  const out = kw.outAt === undefined ? 1 : interpolate(frame / fps - (kw.outAt - kw.at), [0, 0.2], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  if (out <= 0) return null;
+  const p = spring({frame, fps, config: {damping: 9, stiffness: 170, mass: 0.7}}) * out;
   const side = kw.side ?? (count === 1 ? 'center' : index % 2 === 0 ? 'left' : 'right');
   const cw = kw.big ? BIG_W : CARD_W;
   const left = side === 'center' ? 540 - cw / 2 : side === 'left' ? 90 : 1080 - 90 - cw;
@@ -24,7 +26,7 @@ export const KeywordCard: React.FC<{kw: Keyword; index: number; count: number; s
   const icon = kw.icon ? ICONS[kw.icon] : undefined;
 
   return (
-    <div style={{position: 'absolute', left, top: (kw.top ?? 235) + float, width: cw}}>
+    <div style={{position: 'absolute', left, top: (kw.top ?? 235) + float, width: cw, transform: kw.scale ? `scale(${kw.scale})` : undefined, transformOrigin: '50% 0%'}}>
       {/* burst of little stars */}
       {Array.from({length: 8}, (_, i) => {
         const a = (i / 8) * Math.PI * 2 + random(`${kw.en}-a${i}`);
@@ -58,7 +60,7 @@ export const KeywordCard: React.FC<{kw: Keyword; index: number; count: number; s
           transform: `scale(${p}) rotate(${tilt * p}deg)`,
         }}
       >
-        {icon && (
+        {(icon || kw.emoji) && (
           <div
             style={{
               width: 110,
@@ -74,7 +76,7 @@ export const KeywordCard: React.FC<{kw: Keyword; index: number; count: number; s
               fontSize: 54,
             }}
           >
-            <FontAwesomeIcon icon={icon} />
+            {icon ? <FontAwesomeIcon icon={icon} /> : kw.emoji}
           </div>
         )}
         {kw.coptic && (

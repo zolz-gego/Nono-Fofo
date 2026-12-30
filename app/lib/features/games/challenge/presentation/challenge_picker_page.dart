@@ -75,7 +75,7 @@ class _ChallengePickerPageState extends State<ChallengePickerPage> {
         accent: AppColors.leafGreen,
         heroes: [(buddy, 'cheer'), (buddy.other, 'wave')],
         done: _progress.hasPassed(SnakesCubit.id, SnakesCubit.levelKey(level)),
-        onTap: () => _open(AppRoutes.challengeSnakes),
+        onTap: () => _open(AppRoutes.challengeSnakes(level)),
       ),
       _ChallengeCard(
         title: l10n.gameAdventure,
@@ -87,7 +87,7 @@ class _ChallengePickerPageState extends State<ChallengePickerPage> {
           AdventureCubit.id,
           AdventureCubit.doneKey(level),
         ),
-        onTap: () => _open(AppRoutes.challengeAdventure),
+        onTap: () => _open(AppRoutes.challengeAdventure(level)),
       ),
     ];
     return Scaffold(

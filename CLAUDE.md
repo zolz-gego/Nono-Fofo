@@ -18,6 +18,28 @@
   7. Reply with both PR links.
 - Don't open a PR before the user says the task is completed.
 
+## Writing (every chat)
+
+- Use the `humanizer` skill (`.claude/skills/humanizer/SKILL.md`) for all prose: chat replies, docs, app text, captions, scripts, commit messages and PR text. Load it once per chat before the first piece of real writing, apply it privately, and show only the finished text.
+- It is written for English. In Egyptian Arabic, fix the same habits by rewriting in fresh Egyptian, and keep tashkeel, Coptic spellings, voice emotion tags and any wording the user approved.
+- Leave code, commands, paths, data and quotes alone. Rules set by the user or a project skill win over it.
+- Every skill in `.claude/skills/` points to it near the top. When you add or update a skill, make sure it has that note (updating a third-party skill overwrites it).
+
+## Craft tools (every chat)
+
+Use these on your own whenever the work calls for them. Don't wait for the user to name them.
+
+- **Videos, songs, carousels, thumbnails:** follow the "Craft tools" section of the project skill you're using. The shared rules are in `.claude/skills/social-media/references/craft-tools.md`. Any new project skill that makes pictures, motion or sound gets the same section.
+- **Games and app screens (Flutter):**
+  - `impeccable`: before designing or changing a screen, read `craft-floor.md` and the guide that fits (`layout.md`, `animate.md`, `onboard.md`…) in `.claude/skills/impeccable/reference/`. Before calling it finished, check it against `audit.native.md` on real screenshots: touch targets, contrast, reduced motion, text that grows. Its `detect` command can't read Dart. Skip its PRODUCT.md interview unless the user runs `/impeccable init`.
+  - `earshot`: make missing sound effects with `earshot make`, and check new or changed ones with `earshot measure` (level, cut-off ends) before adding them through the app's sound pipeline.
+  - GSAP is for the web and can't run in Flutter. Use Flutter or Flame animation there.
+- **3D objects (`Blender`):** installed at `/Applications/Blender.app/Contents/MacOS/Blender`. For video objects, follow "Blender" in `craft-tools.md`. The app and games stay 2D: use it there only if the user asks, as a flat picture.
+- **Every video request:** check "Which video skill to add" in `craft-tools.md` and load `motionmaxxing` (promos, teasers, moving text), `video-short` (someone talking to the camera) or `video-explainer` (a topic explained) when it fits. Don't download their extra tools.
+- **Video pace and cuts:** `cinetic-studio`, as `craft-tools.md` explains. Its calm, widescreen house style doesn't apply here.
+- **Web pages:** `impeccable` for the design and the `gsap-*` skills for motion.
+- The user's decisions, the game rules and "UI conventions" below win over all these tools. The app is bright and bouncy on purpose.
+
 ## UI conventions
 
 - Every screen's `Scaffold` uses `AppTopBar` (`app/lib/core/widgets/app_top_bar.dart`) as its `appBar`, so the logo shows on every screen. Inner pages pass `onLogoTap` to go home.

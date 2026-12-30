@@ -17,11 +17,17 @@ import 'package:nonofofo/features/questions/domain/letter_question.dart';
 
 class _Sound extends Mock implements SoundService {}
 
-CopticLetter _letter(String id, String en, String ar) => CopticLetter(
+CopticLetter _letter(
+  String id,
+  String en,
+  String ar, [
+  Map<String, List<String>> sounds = const {},
+]) => CopticLetter(
   id: id,
   small: id,
   capital: id.toUpperCase(),
   names: {'en': en, 'ar': ar},
+  sounds: sounds,
 );
 
 SoundService _sound() {
@@ -53,9 +59,18 @@ const _sizes = [Size(1280, 800), Size(375, 812), Size(812, 375)];
 void main() {
   setUpAll(() => registerFallbackValue(SoundEvent.tap));
   final letters = [
-    _letter('a', 'Alpha', 'الفا'),
-    _letter('b', 'Epsilon', 'ابسيلون'),
-    _letter('o', 'Omega', 'اوميجا'),
+    _letter('a', 'Alpha', 'الفا', {
+      'ar': ['ا'],
+      'en': ['a'],
+    }),
+    _letter('b', 'Epsilon', 'ابسيلون', {
+      'ar': ['ي', 'ڤ', 'و'],
+      'en': ['i', 'v', 'o'],
+    }),
+    _letter('o', 'Omega', 'اوميجا', {
+      'ar': ['و'],
+      'en': ['o'],
+    }),
   ];
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
@@ -67,12 +82,18 @@ void main() {
           ..physicalSize = size
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        for (final show in LetterSide.values) {
+        for (final (show, pick) in const [
+          (LetterSide.letter, LetterSide.name),
+          (LetterSide.name, LetterSide.letter),
+          (LetterSide.letter, LetterSide.sound),
+          (LetterSide.sound, LetterSide.letter),
+        ]) {
           await tester.pumpWidget(
             _app(
               QuestionCard(
                 question: LetterQuestion(
                   show: show,
+                  pick: pick,
                   answer: letters[1],
                   choices: letters,
                   capital: true,

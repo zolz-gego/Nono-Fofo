@@ -59,6 +59,64 @@ Preview text:
 [dramatically] أنا رمسيس... [laughs] أهلاً أهلاً يا ولاد!
 ```
 
+## Sphinx (أبو الهول, the Great Sphinx)
+
+Save the voice as **`Sphinx`**. Guest character (first in video 008). Clearly
+different from Ramses: not booming, but old, raspy and a bit grumpy, like a
+great-grandpa guarding his treasure. Easily shocked, warm and proud at the end.
+
+**Voice Design prompt:**
+```
+Elderly male voice actor performing an ancient grumpy lion-statue cartoon character, speaking Egyptian Arabic with a natural Cairo accent. Raspy, crackly and medium-low, a little slow and grumbly like a protective great-grandfather, gasps and grumbles easily, but kind and funny underneath, never scary. Clean close-mic studio recording, no background noise, no music.
+```
+Preview text:
+```
+[grumpy] بلاش لعب في الرملة يا ولاد! [gasps] إيه ده؟! [warmly] أهلاً أهلاً...
+```
+
+## Horse (الحصان, a proud Giza horse)
+
+Save the voice as **`Horse`**. Guest character (first in video 009), the camel's
+best friend, guarding King Khufu's treasures by the Great Pyramid. Proud and
+bossy, nose in the air, quick and clipped, a few snorts. Clearly not the old,
+raspy Sphinx or the booming Ramses. Smug when he quizzes, truly impressed and
+warm at the end.
+
+**Voice Design prompt:**
+```
+Adult male voice actor performing a proud, bossy cartoon horse character, speaking Egyptian Arabic with a natural Cairo accent. Medium pitch, bright and a little nasal, quick and clipped like a fussy show-off who thinks he is in charge, snorts and huffs between phrases, smug and teasing but funny and kind underneath, never scary. Clean close-mic studio recording, no background noise, no music.
+```
+Preview text:
+```
+[bossy] إنتوا بتعملوا إيه هنا؟! [snorts] ... [smugly] إنتوا ماتعرفوش حاجة! [impressed] برافوووو!
+```
+
+## Othmana (عثمانة, a Nubian boy from Aswan)
+
+Save the voice as **`Othmana`**. Guest character (first in video 010), an
+original cheeky Nubian boy from Aswan. Clearly different from both brothers:
+warm and a little deeper than Nono, with the soft, sing-song southern Aswan /
+Nubian accent (not Cairo), relaxed and smiley, sneaky when he hides the letter,
+then generous at the end. He says a few Nubian words (ماسكاجرو "hello",
+ماسكا "fine").
+
+**Voice Design prompt:**
+```
+Adult voice actor performing a cheeky, playful animated-cartoon sidekick voice, speaking Egyptian Arabic with a warm southern Aswan Nubian accent, soft rolling sing-song rhythm, not a Cairo accent. Medium-high and bright, relaxed and smiley, quick and sly when he is hiding something, laughs easily, friendly and kind, never scary. Clean close-mic studio recording, no background noise, no music.
+```
+Preview text:
+```
+[cheerfully] ماسكاجرو! [laughs] أهلاً بيكم في أسوان! [mischievously] حروف؟!
+```
+
+## BananaMan (بتاع الموز, the Nubian banana seller)
+
+Guest character (first in video 011). Not a designed voice: use the ElevenLabs
+Voice Library voice **`Mahmoud - Expressive Egyptian`** (id `JO5oj5R7hpYIZUhs6DX2`,
+Egyptian Arabic, middle-aged, warm, good at comedy). Library voices need no voice
+slot, and lines cost the same credits as any other voice. Sly when he asks the
+riddle, big-hearted at the end. Lowering the Othmana voice for him was tried and rejected.
+
 ---
 
 ## Writing lines for v3 (for Claude)
